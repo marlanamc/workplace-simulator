@@ -1,5 +1,6 @@
 "use client";
 
+import { parseOpeningDraft } from "@/lib/storage-validation";
 import { hiringMailsFor, hiringMailForTask, hiringMailForKey } from "@/lib/hiring-mail";
 import ScheduleLink from "@/components/task/ScheduleLink";
 import { includesScheduleUrl } from "@/lib/schedule-link";
@@ -224,7 +225,7 @@ export default function MailClient({ welcomeWalkthroughActive = false }: { welco
     if (restored) return restored.body;
     const saved = openingReplies.find(r => r.messageId === openingMessage.id);
     if (opening && saved) return saved.response;
-    const draft = storage.getJSON<OpeningReply | null>(draftKey, null);
+    const draft = parseOpeningDraft(storage.getJSON<unknown>(draftKey, null));
     return opening && draft?.messageId === openingMessage.id ? draft.response : '';
   });
   const [attached, setAttached] = useState(!timeclockMailActive && (restored?.attached ?? false));

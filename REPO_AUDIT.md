@@ -1,6 +1,6 @@
 # Repository audit — 24 October 2026
 
-Fifteen fixes across three batches of five commits. The latest batch fixes ranks 11–15 only; ranks 16–40 remain open.
+Twenty fixes across four batches of five commits. The latest batch fixes ranks 16–20 only; ranks 21–40 remain open.
 
 ## Scope and evidence
 
@@ -84,7 +84,7 @@ Enrollment now uses `useTaskDraft` for its statement, preserving the existing re
 
 Every miss now clears the clean-run streak. One miss still preserves the current rung; two misses retain the existing step-down rule. Tests cover clean/miss/clean, subsequent consecutive advancement, first misses at all four rungs, timestamps and immutable unrelated state.
 
-## Remaining findings, ranked
+## Fourth batch fixes: ranks 16–20
 
 ### 16. Gap decay can apply repeatedly without any new elapsed time — FIXED (batch 4, 1/5)
 
@@ -112,9 +112,13 @@ The lesson hook remembers owner A, but its PUT carries only attempt state. The A
 
 Lesson PUTs and Story/Studio/teacher actions now require the identity expected by the rendered UI and compare it to the authenticated session before any write. Mismatched lesson saves return 409; failed saves retain their original owner’s buffer. Stale logout forms cannot clear the replacement account’s session. Unit and browser tests cover account switching and retries.
 
-### 20. Retry/draft storage is not deeply validated — confirmed exposure, medium after stale/corrupt storage
+### 20. Retry/draft storage is not deeply validated — FIXED (batch 4, 5/5)
 
 `src/lib/storage.ts`, `getJSON`, accepts any object as any generic type; a pending-save queue containing `{}` later fails on `.filter` or iteration. `src/lib/task-draft.ts`, `readDraft`, checks only top-level type/array shape, so `{value:[null]}` is accepted for résumé string bullets and crashes string-based grading. Missing tests: malformed pending arrays, array element types, nested message/commitment records, and enum-like nullable drafts. Validate at each storage boundary with the expected shape.
+
+Retry queues now validate each task, badge, submission and attempt ID before use. Draft restoration checks array elements and nested records, with explicit validators for nullable choices and structured empty records. Story flags, cached rungs and opening replies also validate their stored shapes. Unit regressions cover malformed queues and nested values; a real-provider browser regression verifies safe recovery and persistence of valid edits after reload.
+
+## Remaining findings, ranked
 
 ### 21. Local persistence failures are silently discarded — confirmed risk, medium in storage-restricted browsers
 
@@ -251,7 +255,7 @@ This batch fixes ranks 11–15 in order, one commit each:
 | 12 | `92db54b` | Make Studio replacement, completion deletion and level replay transactional. |
 | 13 | `280d217` | Clear server skill rungs within Studio resets; retain writing and feedback history. |
 | 14 | `626f807` | Persist enrollment statements under the existing learner-scoped Story draft contract. |
-| 15 | Fifth commit of this batch, containing this report | Break the clean-run streak on a missed run without an immediate rung drop. |
+| 15 | `7f35c73` | Break the clean-run streak on a missed run without an immediate rung drop. |
 
 - `npm run check` passed before each commit. Final run: `SAVE_TEST_PG_PORT=55439 npm run check` — lint and TypeScript passed; **97 test files, 2,950 tests passed**, including all optional local PostgreSQL cases.
 - Reset regression suite: **16 passed**, including failure after each of six Studio mutations, both completion-reset mutations and all three replay mutations. Tests also cover successful level/learner isolation, Fresh/later skill reset and preservation of teacher feedback.
@@ -259,4 +263,23 @@ This batch fixes ranks 11–15 in order, one commit each:
 - Real Next.js enrollment lesson smoke tests: **2 passed**, English and Spanish.
 - Full authenticated browser flows and Neon transport were not exercised. Database tests used the isolated local PostgreSQL cluster and never modified the configured learner database. The production driver’s `batch` delegates to Neon’s transactional API; local failure-injection tests execute those compiled statements transactionally via `psql`.
 - No new database migration is required for this batch. Existing writing and teacher feedback intentionally survive Studio presets; simulated completion credit starts with fresh skill support.
-- Ranks 16–40 remain open. This batch stops after exactly five commits.
+- That batch left ranks 16–40 open and stopped after exactly five commits. The next batch is recorded below.
+
+## Fourth batch verification and limits
+
+This batch fixes ranks 16–20 in order, one commit each:
+
+| Rank | Commit | Result |
+| --- | --- | --- |
+| 16 | `e5d30a1` | Checkpoint gap decay separately from actual practice. |
+| 17 | `c661e4f` | Require observed performance before changing guidance. |
+| 18 | `ec30929` | Validate action payloads and recover from malformed legacy writing. |
+| 19 | `a3f8bc6` | Reject writes when the rendered account differs from the authenticated session. |
+| 20 | Fifth commit of this batch, containing this report | Validate cached retries, nested drafts and nullable choices. |
+
+- `npm run check` passed before each commit. Final run: `SAVE_TEST_PG_PORT=55439 npm run check` — lint and TypeScript passed; **102 test files, 3,033 tests passed**, including isolated local PostgreSQL regressions. The first optional database run was blocked by sandbox localhost restrictions; rerunning with local connection access passed.
+- Component browser tests: **7 passed**, covering enrollment restoration and isolation, observed guidance evidence, and corrupted-cache recovery using real client components with mocked server actions.
+- Guest Next.js browser tests: **142 passed**, covering lessons, the lesson library, every reachable lesson in English and Spanish, retry behavior and stale-account rejection. Command: `E2E_PORT=3100 npx playwright test e2e/lessons.spec.ts e2e/lesson-library.spec.ts e2e/lessons-smoke.spec.ts e2e/lesson-save-retry.spec.ts --grep-invert saving --workers=2`.
+- Full authenticated browser flows and Neon transport were not exercised; the configured learner database was not modified.
+- No new database migration is required. Historical guidance inferred from unobserved completions is not retroactively rewritten.
+- Ranks 21–40 remain open. This batch stops after exactly five commits.

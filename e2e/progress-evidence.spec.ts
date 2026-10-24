@@ -9,13 +9,18 @@ test.beforeAll(async () => {
       import { createRoot } from 'react-dom/client';
       import { ProgressProvider, useProgress } from './src/lib/progress-context';
       import { useNudge } from './src/lib/use-nudge';
+      import { useTaskDraft } from './src/lib/use-task-draft';
       function Probe() {
         const p = useProgress(); const {say, nudge} = useNudge();
+        const [bullets, setBullets] = useTaskDraft('resume-build', 'bullets', ['']);
         return <><button onClick={()=>say('Correction')}>Wrong attempt</button><button onClick={()=>say('Help used')}>Help</button>
           <span>{typeof nudge === 'object' ? nudge.body : nudge}</span>
           <button onClick={()=>p.markComplete('enrollment')}>Finish</button>
           <button onClick={()=>p.recordSkillRun('enrollment',{clean:true})}>Observed clean</button>
           <button onClick={()=>p.recordSkillRun('enrollment',{clean:false})}>Observed miss</button>
+          <button onClick={()=>p.retrySave()}>Retry</button>
+          <button onClick={()=>setBullets(['Saved bullet'])}>Edit draft</button>
+          <output data-testid="bullets">{bullets.map(value=>value.trim()).join(',')}</output>
           <output data-testid="rung">{JSON.stringify(p.rungMap.enrollment)}</output>
           <output data-testid="completed">{p.completedTaskKeys.join(',')}</output></>;
       }
@@ -51,4 +56,21 @@ test('explicit observed performance still changes support', async ({ page }) => 
   await expect(page.getByTestId('rung')).toContainText('"rung":2');
   await page.getByRole('button', { name: 'Observed clean' }).click();
   await expect(page.getByTestId('rung')).toContainText('"rung":3');
+});
+
+test('corrupt caches recover safely and valid edits survive reload', async ({ page }) => {
+  await page.evaluate(() => {
+    localStorage.setItem('workplace:pending-saves:owner', '{}');
+    localStorage.setItem('ws-task-draft:owner:resume-build:bullets', '{"value":[null]}');
+    localStorage.setItem('ws-story-flags:owner', '{"bad":{}}');
+    localStorage.setItem('ws-rungs:owner', '{"tour":{"rung":"broken"}}');
+  });
+  await page.reload();
+  await expect(page.getByTestId('bullets')).toHaveText('');
+  await page.getByRole('button', { name: 'Retry', exact: true }).click();
+  await page.getByRole('button', { name: 'Edit draft', exact: true }).click();
+  await page.reload();
+  await expect(page.getByTestId('bullets')).toHaveText('Saved bullet');
+  await page.getByRole('button', { name: 'Finish', exact: true }).click();
+  await expect(page.getByTestId('completed')).toHaveText('enrollment');
 });

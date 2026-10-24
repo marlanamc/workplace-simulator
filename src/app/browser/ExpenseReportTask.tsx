@@ -1,5 +1,6 @@
 "use client";
 
+import { draftChoice } from "@/lib/task-draft";
 import { useState } from "react";
 import { useTaskDraft } from "@/lib/use-task-draft";
 import { useProgress } from "@/lib/progress-context";
@@ -42,7 +43,7 @@ export default function ExpenseReportTask() {
   const [receipts, setReceipts] = useTaskDraft<Record<string, string>>("expense-report", "receipts", {});
   const [total, setTotal] = useTaskDraft("expense-report", "total", "");
   const matched = Object.keys(receipts).filter(key => expenseReceiptMatches(key, receipts[key]));
-  const [flagged, setFlagged] = useTaskDraft<string | null>("expense-report", "flagged", null);
+  const [flagged, setFlagged] = useTaskDraft<string | null>("expense-report", "flagged", null, draftChoice([null, ...EXPENSE_ROWS.map(item => item.key)]));
   // The one sheet amount that can be edited: the row typed with its digits
   // swapped. It starts as typed, so the sheet looks the way it came in.
   const typedStart = String(initialSheetAmount(TYPO_KEY) ?? "");

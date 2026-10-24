@@ -1,5 +1,6 @@
 "use client";
 
+import { draftChoice } from "@/lib/task-draft";
 import { useTaskDraft } from "@/lib/use-task-draft";
 
 import { useState } from "react";
@@ -37,7 +38,7 @@ export default function InterviewTask() {
   }
 
   const [answers, setAnswers] = useTaskDraft<Record<string, string>>("interview-practice", "answers", () => Object.fromEntries(QUESTIONS.map((q, i) => [q.key, writing["interview-practice"]?.fields[i]?.value ?? (i === 0 ? writing["resume-build"]?.fields[0]?.value ?? "" : "")])));
-  const [askBackKey, setAskBackKey] = useTaskDraft<string | null>("interview-practice", "askBackKey", null);
+  const [askBackKey, setAskBackKey] = useTaskDraft<string | null>("interview-practice", "askBackKey", null, draftChoice([null, "custom", ...ASK_BACK_CHOICES.map(item => item.key)]));
   const [askBackCustom, setAskBackCustom] = useTaskDraft("interview-practice", "askBackCustom", "");
   const [help, setHelp] = useState(false);
   const { nudge, say, dismiss } = useNudge();

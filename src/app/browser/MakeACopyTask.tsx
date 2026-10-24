@@ -1,5 +1,6 @@
 "use client";
 
+import { draftNullableText } from "@/lib/task-draft";
 import { useState } from "react";
 import { useProgress } from "@/lib/progress-context";
 import {
@@ -46,7 +47,7 @@ export default function MakeACopyTask() {
   const showMe = useShowMe();
   const c = MAKE_COPY_COPY[lang];
   // Day 12's comment (Wave 4): ask Renata about her template's date instead of editing it.
-  const [commented, setCommented] = useTaskDraft<string | null>("make-a-copy", "comment", null);
+  const [commented, setCommented] = useTaskDraft<string | null>("make-a-copy", "comment", null, draftNullableText);
   const [cell, setCell] = useState<string | null>(null);
   const [commentOpen, setCommentOpen] = useState(false);
   const [draft, setDraft] = useState("");

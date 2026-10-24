@@ -179,7 +179,7 @@ export default function BrowserClient() {
   // (Wave 5 F-7). A walkthrough replayed from the finished tour's "Try again"
   // is only for this sitting: after a reload the finished packet shows.
   const tourFinished = completedTaskKeys.includes("tour");
-  const [savedTourWalkthroughStep, setSavedTourWalkthroughStep] = useTaskDraft<number | null>("tour", TOUR_DRAFT.walkthroughStep, null);
+  const [savedTourWalkthroughStep, setSavedTourWalkthroughStep] = useTaskDraft<number | null>("tour", TOUR_DRAFT.walkthroughStep, null, value => value === null || savedTourStep(value, TOUR_STEPS[lang].length) !== null);
   const [savedTourWalkthroughDone, setSavedTourWalkthroughDone] = useTaskDraft("tour", TOUR_DRAFT.walkthroughDone, false);
   const [replayTourStep, setReplayTourStep] = useState<number | null>(null);
   const [replayTourDone, setReplayTourDone] = useState(false);

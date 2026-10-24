@@ -1,5 +1,6 @@
 "use client";
 
+import { draftChoice } from "@/lib/task-draft";
 import { useState } from "react";
 import { useProgress } from "@/lib/progress-context";
 import { useTaskDraft } from "@/lib/use-task-draft";
@@ -67,7 +68,7 @@ export default function CollegeOfferTask() {
   const { markComplete, completedTaskKeys, lang } = useProgress();
   const [view, setView] = useState<View>(completedTaskKeys.includes("college-offer") ? "done" : "hub");
   const [offerRead, setOfferRead] = useTaskDraft("college-offer", "offerRead", false);
-  const [section, setSection] = useTaskDraft<string | null>("college-offer", "section", null);
+  const [section, setSection] = useTaskDraft<string | null>("college-offer", "section", null, draftChoice([null, ...SECTIONS.map(item => item.key)]));
   const [composeTo, setComposeTo] = useTaskDraft<string>("college-offer", "composeTo", "");
   const [composeSubject, setComposeSubject] = useTaskDraft("college-offer", "composeSubject", "");
   const [composeBody, setComposeBody] = useTaskDraft("college-offer", "composeBody", "");

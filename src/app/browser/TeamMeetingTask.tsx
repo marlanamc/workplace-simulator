@@ -1,5 +1,6 @@
 "use client";
 
+import { draftChoice } from "@/lib/task-draft";
 import { useState } from "react";
 import { useTaskDraft } from "@/lib/use-task-draft";
 import { useProgress } from "@/lib/progress-context";
@@ -36,7 +37,7 @@ export default function TeamMeetingTask() {
   const { markComplete, completedTaskKeys, lang } = useProgress();
   const [view, setView] = useState<View>(completedTaskKeys.includes("team-meeting") ? "done" : "hub");
   const [title, setTitle] = useTaskDraft("team-meeting", "title", "");
-  const [slot, setSlot] = useTaskDraft<string | null>("team-meeting", "slot", null);
+  const [slot, setSlot] = useTaskDraft<string | null>("team-meeting", "slot", null, draftChoice([null, ...SLOTS.map(item => item.key)]));
   const [eventSaved, setEventSaved] = useTaskDraft("team-meeting", "eventSaved", false);
   const [agenda, setAgenda] = useTaskDraft("team-meeting", "agenda", "");
   const [help, setHelp] = useState(false);

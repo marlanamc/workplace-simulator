@@ -1,5 +1,6 @@
 "use client";
 
+import { draftChoice } from "@/lib/task-draft";
 import SheetEmailMenu from "@/components/task/SheetEmailMenu";
 
 import { useEffect, useState } from "react";
@@ -55,8 +56,8 @@ export default function StatusReportTask() {
   const [formula, setFormula] = useState("");
   const [selectedTotal, setSelectedTotal] = useState(true);
   // Day 12's Undo practice (Wave 4). Kept as a draft, so a reload does not repeat it.
-  const [undoStage, setUndoStage] = useTaskDraft<UndoStage>("status-report", "undo-stage", "delete");
-  const [cleared, setCleared] = useTaskDraft<RowKey | null>("status-report", "undo-cleared", null);
+  const [undoStage, setUndoStage] = useTaskDraft<UndoStage>("status-report", "undo-stage", "delete", draftChoice(["delete", "undo", "done"]));
+  const [cleared, setCleared] = useTaskDraft<RowKey | null>("status-report", "undo-cleared", null, draftChoice([null, ...STATUS_ROWS.map(item => item.key)]));
   const [selectedRow, setSelectedRow] = useState<RowKey | null>(null);
   const [undoneNote, setUndoneNote] = useState(false);
   const [body, setBody] = useState("");

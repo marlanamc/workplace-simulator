@@ -1,5 +1,6 @@
 "use client";
 
+import { draftRecord, draftShape } from "@/lib/task-draft";
 import { useState } from "react";
 import { useTaskDraft } from "@/lib/use-task-draft";
 import { useProgress } from "@/lib/progress-context";
@@ -39,7 +40,7 @@ export default function MeetingMinutesTask() {
   const [view, setView] = useState<View>(
     completedTaskKeys.includes("meeting-minutes") ? "done" : "hub",
   );
-  const [commitments, setCommitments] = useTaskDraft<ActionCommitments>("meeting-minutes", "commitments", {});
+  const [commitments, setCommitments] = useTaskDraft<ActionCommitments>("meeting-minutes", "commitments", {}, draftRecord(value => draftShape(value, { owner: "", day: "" })));
   const [agenda, setAgenda] = useTaskDraft("meeting-minutes", "agenda", "");
   const [notes, setNotes] = useTaskDraft("meeting-minutes", "notes", "");
   const [followup, setFollowup] = useTaskDraft("meeting-minutes", "followup", "");

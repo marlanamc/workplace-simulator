@@ -49,7 +49,7 @@ describe("savedTourStep", () => {
   });
 
   it("reads back through the draft format the hook stores", () => {
-    expect(readDraft<number | null>(JSON.stringify({ value: 2 }), null)).toBe(2);
+    expect(readDraft<number | null>(JSON.stringify({ value: 2 }), null, value => savedTourStep(value, count) !== null)).toBe(2);
     expect(readDraft<number | null>(JSON.stringify({ value: null }), null)).toBeNull();
     expect(readDraft<number | null>("not json", null)).toBeNull();
   });

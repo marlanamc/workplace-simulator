@@ -1,5 +1,6 @@
 "use client";
 
+import { draftChoice } from "@/lib/task-draft";
 import { useState } from "react";
 import { useTaskDraft } from "@/lib/use-task-draft";
 import { useLesson } from "@/lib/lesson-context";
@@ -33,7 +34,7 @@ export default function TriageTask() {
   const [view, setView] = useState<View>(completedTaskKeys.includes("triage") ? "done" : "hub");
   const [calDone, setCalDone] = useTaskDraft("triage", "calDone", false);
   const [fileDone, setFileDone] = useTaskDraft("triage", "fileDone", false);
-  const [permission, setPermission] = useTaskDraft<"view" | "edit" | null>("triage", "permission", null);
+  const [permission, setPermission] = useTaskDraft<"view" | "edit" | null>("triage", "permission", null, draftChoice([null, "view", "edit"]));
   const [slot, setSlot] = useTaskDraft("triage", "slot", "");
   const [help, setHelp] = useState(false);
   const { nudge, say, dismiss } = useNudge();

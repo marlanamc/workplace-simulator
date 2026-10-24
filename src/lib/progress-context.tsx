@@ -1,6 +1,7 @@
 "use client";
 
-import { preparePendingSave, type PendingSave } from "@/lib/pending-save";
+import { parseRungMap, parseStringRecord } from "@/lib/storage-validation";
+import { parsePendingSaves, preparePendingSave, type PendingSave } from "@/lib/pending-save";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { OpeningReply } from "@/lib/tasks/mail/opening";
 import type { TaskKey } from "@/lib/desktop-content";
@@ -45,7 +46,7 @@ import { TASKS } from "@/lib/tasks/registry";
 import { readPauseFlagKey } from "@/lib/read-pause";
 
 const loadStoryFlags = (learnerId: string): StoryFlags =>
-  storage.getJSON<StoryFlags>(learnerKey.storyFlags(learnerId), {});
+  parseStringRecord(storage.getJSON<unknown>(learnerKey.storyFlags(learnerId), {}));
 
 const saveStoryFlags = (learnerId: string, flags: StoryFlags) =>
   storage.setJSON(learnerKey.storyFlags(learnerId), flags);
@@ -61,7 +62,7 @@ const loadStoredLang = (): Lang => (storage.getString(DEVICE_KEY.lang) === "es" 
 const loadStoredFlag = (key: string): boolean => storage.getString(key) === "true";
 
 const loadRungMap = (learnerId: string): RungMap =>
-  storage.getJSON<RungMap>(learnerKey.rungs(learnerId), {});
+  parseRungMap(storage.getJSON<unknown>(learnerKey.rungs(learnerId), {}));
 
 const saveRungMap = (learnerId: string, map: RungMap) =>
   storage.setJSON(learnerKey.rungs(learnerId), map);
@@ -167,7 +168,7 @@ export function ProgressProvider({
   const [openingReplies, setOpeningReplies] = useState(initialOpeningReplies);
   const [writing, setWriting] = useState(initialWriting);
   const queueKey = `workplace:pending-saves:${learnerId}`;
-  const [pending, setPending] = useState<PendingSave[]>(() => storage.getJSON<PendingSave[]>(queueKey, []));
+  const [pending, setPending] = useState<PendingSave[]>(() => parsePendingSaves(storage.getJSON<unknown>(queueKey, [])));
   const pendingRef = useRef(pending);
   const [savingCount, setSavingCount] = useState(0);
   const inFlight = useRef(new Set<TaskKey>());
