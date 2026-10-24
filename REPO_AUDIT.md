@@ -106,9 +106,11 @@ Other action inputs also remain insufficiently checked: `completeTask` accepts a
 
 Actions now validate submission structure/size, known task and track keys, task-specific badge allowlists, confidence and finite bounded skill state. Malformed legacy writing is skipped during restoration and rendered safely in teacher review. Tests exercise rejected mutations and legacy recovery.
 
-### 19. Open tabs can save against a different account after sign-out/sign-in elsewhere — confirmed exposure, medium on shared devices
+### 19. Open tabs can save against a different account after sign-out/sign-in elsewhere — FIXED (batch 4, 4/5)
 
 The lesson hook remembers owner A, but its PUT carries only attempt state. The API resolves the current cookie, which may now belong to B. The old tab can write A's attempt count under B, then remove A's retry buffer on success. Story actions similarly derive ownership from the current cookie while old UI can still hold the previous learner's work. Missing test: open A in one tab, switch to B in another, attempt a save in the old tab, and reject/reload instead of attributing it to B. Keep server authentication authoritative while checking the UI's expected session identity.
+
+Lesson PUTs and Story/Studio/teacher actions now require the identity expected by the rendered UI and compare it to the authenticated session before any write. Mismatched lesson saves return 409; failed saves retain their original owner’s buffer. Stale logout forms cannot clear the replacement account’s session. Unit and browser tests cover account switching and retries.
 
 ### 20. Retry/draft storage is not deeply validated — confirmed exposure, medium after stale/corrupt storage
 

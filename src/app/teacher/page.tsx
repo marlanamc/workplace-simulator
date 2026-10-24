@@ -188,7 +188,7 @@ export default async function TeacherPage() {
           ) : (
             <div className="mt-3 flex flex-col gap-3">
               {needsReview.map((s) => (
-                <SubmissionCard key={s.id} submission={s} who={s.learnerName} />
+                <SubmissionCard actorId={learnerId} key={s.id} submission={s} who={s.learnerName} />
               ))}
             </div>
           )}
@@ -203,7 +203,7 @@ export default async function TeacherPage() {
             </h2>
             <div className="mt-3 flex flex-col gap-3">
               {reviewed.map((s) => (
-                <SubmissionCard key={s.id} submission={s} who={s.learnerName} dim />
+                <SubmissionCard actorId={learnerId} key={s.id} submission={s} who={s.learnerName} dim />
               ))}
             </div>
           </section>

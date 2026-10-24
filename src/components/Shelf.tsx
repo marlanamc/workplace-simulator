@@ -170,7 +170,7 @@ export default function Shelf({
   const myJobOpen = myJob?.open ?? false;
   const onMyJobOpenChange = (open: boolean) => myJob?.onOpenChange(open);
   const lesson = useLesson();
-  const { completedTaskKeys, currentTrack, lang, setLang, bridgePath, celebrateLevel, courseRoute, bigText, setBigText, storyFlags, setStoryFlag } =
+  const { learnerId, completedTaskKeys, currentTrack, lang, setLang, bridgePath, celebrateLevel, courseRoute, bigText, setBigText, storyFlags, setStoryFlag } =
     useProgress();
   // Day 7's practice Wi-Fi drop: the status area and the Wi-Fi tile show it off.
   const incidentNext = nextTaskInTrack(currentTrack, completedTaskKeys);
@@ -427,7 +427,7 @@ export default function Shelf({
                   </span>
                   <span className="min-w-0 flex-1 truncate text-[13px] font-medium">{lesson ? LESSON_COPY.guest[lang] : displayName}</span>
                   {!lesson && (
-                  <form action={logout}>
+                  <form action={logout.bind(null, learnerId)}>
                     <button
                       type="submit"
                       className="rounded-full bg-white/10 px-3.5 py-1.5 text-[13px] font-medium text-white hover:bg-white/20 cursor-pointer"

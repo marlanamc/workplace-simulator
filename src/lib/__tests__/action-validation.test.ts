@@ -12,27 +12,27 @@ beforeEach(() => { vi.clearAllMocks(); m.session.mockResolvedValue('owner'); });
 describe('runtime action input validation', () => {
   it.each([null, {}, { lang: 'en', fields: {} }, { ...content, fields: [null] }, { ...content, fields: [{ label: 'x', value: 3 }] }, { ...content, fields: [{ label: 'x', value: 'x'.repeat(20_001) }] }])('rejects malformed writing %j before persistence', async value => {
     expect(parseSubmission(value)).toBeNull();
-    expect(await recordWritingSubmission('enrollment', value as never, id)).toEqual({ ok: false });
+    expect(await recordWritingSubmission('owner', 'enrollment', value as never, id)).toEqual({ ok: false });
     expect(m.write).not.toHaveBeenCalled();
   });
   it('rejects unknown tasks, settings masquerading as awards and invalid confidence/tracks', async () => {
-    expect(await recordWritingSubmission('__proto__', content, id)).toEqual({ ok: false });
-    expect(await completeTask('not-a-task')).toEqual({ ok: false });
-    expect(await completeTask('enrollment', 'course-route:office')).toEqual({ ok: false });
-    expect(await completeTask('enrollment', 'how_it_works')).toEqual({ ok: false });
-    expect(await completeTask('enrollment', undefined, 'bogus' as never)).toEqual({ ok: false });
-    expect(await awardCertificate('not-a-track')).toEqual({ ok: false });
+    expect(await recordWritingSubmission('owner', '__proto__', content, id)).toEqual({ ok: false });
+    expect(await completeTask('owner', 'not-a-task')).toEqual({ ok: false });
+    expect(await completeTask('owner', 'enrollment', 'course-route:office')).toEqual({ ok: false });
+    expect(await completeTask('owner', 'enrollment', 'how_it_works')).toEqual({ ok: false });
+    expect(await completeTask('owner', 'enrollment', undefined, 'bogus' as never)).toEqual({ ok: false });
+    expect(await awardCertificate('owner', 'not-a-track')).toEqual({ ok: false });
     expect(m.write).not.toHaveBeenCalled();
   });
   it('rejects invalid skill keys, numbers and dates', async () => {
     const good = { rung: 2, cleanRunStreak: 1, missStreak: 0, lastPracticedAt: '2026-10-24T10:00:00.000Z' };
     for (const state of [null, { ...good, rung: 5 }, { ...good, rung: 1.5 }, { ...good, cleanRunStreak: -1 }, { ...good, missStreak: Infinity }, { ...good, lastPracticedAt: 'not-a-date' }]) {
       expect(parseSkillState(state)).toBeNull();
-      expect(await syncSkillRun('enrollment', state as never)).toEqual({ ok: false });
+      expect(await syncSkillRun('owner', 'enrollment', state as never)).toEqual({ ok: false });
     }
-    expect(await syncSkillRun('unknown', good)).toEqual({ ok: false });
+    expect(await syncSkillRun('owner', 'unknown', good)).toEqual({ ok: false });
     expect(m.write).not.toHaveBeenCalled();
-    expect(await syncSkillRun('enrollment', good)).toEqual({ ok: true });
+    expect(await syncSkillRun('owner', 'enrollment', good)).toEqual({ ok: true });
   });
   it('restores the latest valid legacy row and skips unknown tasks', () => {
     expect(latestValidWriting([{ taskKey: 'enrollment', content: { lang: 'en', fields: {} } }, { taskKey: 'enrollment', content }, { taskKey: '__proto__', content }])).toEqual({ enrollment: content });

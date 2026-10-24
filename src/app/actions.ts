@@ -38,6 +38,12 @@ import {
 
 import { OPENING_IDS, nextOpeningIndex, openingReplyAccepted, type OpeningReply } from '@/lib/tasks/mail/opening';
 
+/** The cookie authenticates; the expected identity only detects stale UI. */
+async function expectedSession(expectedLearnerId: string) {
+  const actual = await getSessionLearnerId();
+  return typeof expectedLearnerId === "string" && actual === expectedLearnerId ? actual : null;
+}
+
 function parsePresetKey(presetKey: string): { levelKey: string; path?: BridgePath } {
   const colon = presetKey.indexOf(":");
   if (colon === -1) return { levelKey: presetKey };
@@ -48,15 +54,16 @@ function parsePresetKey(presetKey: string): { levelKey: string; path?: BridgePat
 }
 
 /** The learner switched language in the simulator: it follows their account (Wave 5 F-20). */
-export async function saveMyLang(lang: string) {
-  const learnerId = await getSessionLearnerId();
+export async function saveMyLang(expectedLearnerId: string, lang: string) {
+  const learnerId = await expectedSession(expectedLearnerId);
   const valid = asLang(lang);
   if (!learnerId || !valid) return { ok: false as const };
   await setLearnerLang(learnerId, valid);
   return { ok: true as const };
 }
 
-export async function logout() {
+export async function logout(expectedLearnerId: string) {
+  if (!await expectedSession(expectedLearnerId)) redirect("/login");
   await clearSessionCookie();
   redirect("/login");
 }
@@ -65,8 +72,8 @@ export async function logout() {
 export type Confidence = "low" | "mid" | "high";
 
 /** Records a task as done for the signed-in learner and awards a badge, if given. */
-export async function completeTask(taskKey: string, badgeKey?: string, confidence?: Confidence) {
-  const learnerId = await getSessionLearnerId();
+export async function completeTask(expectedLearnerId: string, taskKey: string, badgeKey?: string, confidence?: Confidence) {
+  const learnerId = await expectedSession(expectedLearnerId);
   if (!learnerId) return { ok: false as const };
   if (!validCompletion(taskKey, badgeKey, confidence)) return { ok: false as const };
   if (taskKey === 'mail-reply') {
@@ -89,10 +96,11 @@ export async function completeTask(taskKey: string, badgeKey?: string, confidenc
  * survives a device switch and the teacher dashboard can read it.
  */
 export async function syncSkillRun(
+  expectedLearnerId: string,
   skillKey: string,
   state: { rung: number; cleanRunStreak: number; missStreak: number; lastPracticedAt: string },
 ) {
-  const learnerId = await getSessionLearnerId();
+  const learnerId = await expectedSession(expectedLearnerId);
   if (!learnerId) return { ok: false as const };
   const valid = parseSkillState(state);
   if (!isTaskKey(skillKey) || !valid) return { ok: false as const };
@@ -105,8 +113,8 @@ export async function syncSkillRun(
  * so the teacher can read it and suggest changes. Completion awaits persistence;
  * failed saves retain the writing for a learner-controlled retry.
  */
-export async function recordWritingSubmission(taskKey: string, content: SubmissionContent, attemptId: string) {
-  const learnerId = await getSessionLearnerId();
+export async function recordWritingSubmission(expectedLearnerId: string, taskKey: string, content: SubmissionContent, attemptId: string) {
+  const learnerId = await expectedSession(expectedLearnerId);
   if (!learnerId) return { ok: false as const };
   const valid = parseSubmission(content);
   if (!isTaskKey(taskKey) || !valid || !isSubmissionAttemptId(attemptId)) return { ok: false as const };
@@ -115,8 +123,8 @@ export async function recordWritingSubmission(taskKey: string, content: Submissi
 }
 
 /** Teacher-only: attach suggested changes to one submission from the teacher's own class. */
-export async function saveSubmissionNote(submissionId: string, note: string) {
-  const learnerId = await getSessionLearnerId();
+export async function saveSubmissionNote(expectedLearnerId: string, submissionId: string, note: string) {
+  const learnerId = await expectedSession(expectedLearnerId);
   if (!learnerId) return { ok: false as const };
   const teacher = await getLearnerById(learnerId);
   if (!teacher || teacher.role !== "teacher") return { ok: false as const };
@@ -130,16 +138,16 @@ export async function saveSubmissionNote(submissionId: string, note: string) {
 }
 
 /** Learner marks a teacher note as read (opened it in the simulator). */
-export async function markMyFeedbackSeen(submissionId: string) {
-  const learnerId = await getSessionLearnerId();
+export async function markMyFeedbackSeen(expectedLearnerId: string, submissionId: string) {
+  const learnerId = await expectedSession(expectedLearnerId);
   if (!learnerId) return { ok: false as const };
   await markFeedbackSeen(submissionId, learnerId);
   return { ok: true as const };
 }
 
 /** Awards a track-completion trophy, stored as a badge keyed "track:<trackKey>". */
-export async function awardCertificate(trackKey: string) {
-  const learnerId = await getSessionLearnerId();
+export async function awardCertificate(expectedLearnerId: string, trackKey: string) {
+  const learnerId = await expectedSession(expectedLearnerId);
   if (!learnerId) return { ok: false as const };
   if (!TRACKS.some(track => track.key === trackKey)) return { ok: false as const };
   await awardBadge(learnerId, `track:${trackKey}`);
@@ -152,8 +160,8 @@ export async function awardCertificate(trackKey: string) {
  * account can teleport to any moment in the game instead of replaying —
  * or making — a pile of accounts.
  */
-export async function setProgressPreset(presetKey: string | "all") {
-  const learnerId = await getSessionLearnerId();
+export async function setProgressPreset(expectedLearnerId: string, presetKey: string | "all") {
+  const learnerId = await expectedSession(expectedLearnerId);
   if (!learnerId) return { ok: false as const };
   // Studio-only, and it wipes progress: check the same gate the page does.
   if (!canUseStudio(await getLearnerById(learnerId))) return { ok: false as const };
@@ -183,8 +191,8 @@ export async function setProgressPreset(presetKey: string | "all") {
 }
 
 /** Persist the Act V door so a refresh hydrates the same path. */
-export async function persistBridgePath(path: BridgePath) {
-  const learnerId = await getSessionLearnerId();
+export async function persistBridgePath(expectedLearnerId: string, path: BridgePath) {
+  const learnerId = await expectedSession(expectedLearnerId);
   if (!learnerId) return { ok: false as const };
   if (path !== "a" && path !== "b") return { ok: false as const };
   await deleteBadges(learnerId, [...BRIDGE_PATH_BADGES]);
@@ -193,8 +201,8 @@ export async function persistBridgePath(path: BridgePath) {
 }
 
 /** Clears one level's task completions and track awards. Later levels stay. */
-export async function restartLevelProgress(levelKey: string) {
-  const learnerId = await getSessionLearnerId();
+export async function restartLevelProgress(expectedLearnerId: string, levelKey: string) {
+  const learnerId = await expectedSession(expectedLearnerId);
   if (!learnerId) return { ok: false as const };
   const level = LEVELS.find((l) => l.key === levelKey);
   if (!level) return { ok: false as const };
@@ -212,22 +220,22 @@ export async function restartLevelProgress(levelKey: string) {
 }
 
 /** Session-owned route selection: no caller-supplied learner identity. */
-export async function persistCourseRoute(route: CourseRoute) {
-  const learnerId = await getSessionLearnerId();
+export async function persistCourseRoute(expectedLearnerId: string, route: CourseRoute) {
+  const learnerId = await expectedSession(expectedLearnerId);
   if (!learnerId || !isCourseRoute(route)) return { ok: false as const };
   await replaceSettingBadge(learnerId, COURSE_ROUTES.map((r) => COURSE_ROUTE_PREFIX + r), COURSE_ROUTE_PREFIX + route);
   return { ok: true as const };
 }
-export async function getMyWriting() {
-  const learnerId = await getSessionLearnerId();
+export async function getMyWriting(expectedLearnerId: string) {
+  const learnerId = await expectedSession(expectedLearnerId);
   if (!learnerId) throw new Error('Sign in to load your writing');
   const rows = await getLearnerSubmissions(learnerId);
   return latestValidWriting(rows);
 }
 
 /** Identity comes exclusively from the session. Retries preserve the first saved response. */
-export async function recordOpeningReply(reply: OpeningReply) {
-  const learnerId = await getSessionLearnerId();
+export async function recordOpeningReply(expectedLearnerId: string, reply: OpeningReply) {
+  const learnerId = await expectedSession(expectedLearnerId);
   if (!learnerId || !reply || !OPENING_IDS.includes(reply.messageId)
     || !['en', 'es'].includes(reply.lang) || typeof reply.response !== 'string'
     || reply.response.length > 10000 || !openingReplyAccepted(reply.messageId, reply.response)) return { ok: false as const };

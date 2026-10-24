@@ -27,10 +27,12 @@ interface SubmissionRow {
 
 /** One student submission: what they wrote + your note. Shared by the queue and the per-student page. */
 export default function SubmissionCard({
+  actorId,
   submission,
   who,
   dim = false,
 }: {
+  actorId: string;
   submission: SubmissionRow;
   /** Student name, when the card isn't already under a student heading. */
   who?: string;
@@ -71,7 +73,7 @@ export default function SubmissionCard({
         {content?.lang === "es" && <p className="text-[11px] text-[#80868b]">Written in Spanish.</p>}
       </dl>
 
-      <NoteForm submissionId={submission.id} existingNote={submission.teacherNote} />
+      <NoteForm actorId={actorId} submissionId={submission.id} existingNote={submission.teacherNote} />
     </article>
   );
 }

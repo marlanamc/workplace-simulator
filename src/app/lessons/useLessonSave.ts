@@ -75,8 +75,8 @@ export function useLessonSave(
       }
       writeJSON("local", ownerKey(who), next);
     },
-    send: async (_who, next) => {
-      const r = await fetch(api, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(next) });
+    send: async (who, next) => {
+      const r = await fetch(api, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...next, expectedOwner: who }) });
       if (!r.ok) throw new Error("not saved");
     },
     clear: (who, next) => {

@@ -125,3 +125,35 @@ test('two lesson tabs send distinct finish events and retain both contributions'
   expect(batches).toHaveLength(2);
   expect(receipts.size).toBe(2);
 });
+
+test('switching accounts in another tab cannot attribute the old tab finish to the new account', async ({ page }) => {
+  let cookieOwner = 'A';
+  const expectedOwners: string[] = [];
+  let accepted = 0;
+  await page.route('**/api/lessons?lesson=account-recovery', async route => {
+    if (route.request().method() === 'GET') {
+      await route.fulfill({ json: { signedIn: true, owner: cookieOwner, state: null } });
+    } else {
+      const body = route.request().postDataJSON();
+      expectedOwners.push(body.expectedOwner);
+      if (body.expectedOwner !== cookieOwner) await route.fulfill({ status: 409 });
+      else { accepted++; await route.fulfill({ json: { saved: true } }); }
+    }
+  });
+  await page.goto('/lessons/account-recovery');
+  // Wait for the mount's lookup before simulating the cookie change elsewhere.
+  await expect(page.getByTestId('lesson-intro-start')).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  cookieOwner = 'B';
+  await finishLesson(page);
+  await expect(page.getByTestId('lesson-retry-save')).toBeVisible();
+  expect(expectedOwners).toEqual(['A']);
+  expect(accepted).toBe(0);
+  expect(await page.evaluate(() => localStorage.getItem('lesson-attempt:account-recovery:A'))).not.toBeNull();
+  await page.getByTestId('lesson-retry-save').click();
+  await expect.poll(() => expectedOwners.length).toBe(2);
+  expect(expectedOwners).toEqual(['A', 'A']);
+  await page.reload();
+  expect(accepted).toBe(0);
+  expect(await page.evaluate(() => localStorage.getItem('lesson-attempt:account-recovery:A'))).not.toBeNull();
+});

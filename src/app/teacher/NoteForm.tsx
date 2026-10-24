@@ -5,9 +5,11 @@ import { saveSubmissionNote } from "@/app/actions";
 
 /** The teacher's "suggest changes" box for one submission. */
 export default function NoteForm({
+  actorId,
   submissionId,
   existingNote,
 }: {
+  actorId: string;
   submissionId: string;
   existingNote: string | null;
 }) {
@@ -23,7 +25,7 @@ export default function NoteForm({
     setSaved(false);
     startTransition(async () => {
       try {
-        const res = await saveSubmissionNote(submissionId, note);
+        const res = await saveSubmissionNote(actorId, submissionId, note);
         if (!res.ok) throw new Error("Note not saved");
         setConfirmedNote(note);
         setSaved(true);

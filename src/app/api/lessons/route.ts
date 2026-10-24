@@ -60,7 +60,9 @@ export async function PUT(request: Request) {
   if (!id) return new Response(null, { status: 401 });
   let events;
   try {
-    events = parseSaveEvents((await request.json()).events);
+    const body = await request.json();
+    if (body?.expectedOwner !== id) return new Response(null, { status: 409 });
+    events = parseSaveEvents(body.events);
   } catch {
     return new Response(null, { status: 400 });
   }

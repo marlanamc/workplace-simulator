@@ -31,7 +31,7 @@ const put = (body: unknown, { origin = "https://l.test", lesson = "account-recov
   new Request(`https://l.test/api/lessons?lesson=${lesson}`, {
     method: "PUT",
     headers: { origin, "Content-Type": "application/json" },
-    body: JSON.stringify({ events: [{ id: '00000000-0000-4000-8000-000000000001', attempt: body }] }),
+    body: JSON.stringify({ expectedOwner: "owner", events: [{ id: '00000000-0000-4000-8000-000000000001', attempt: body }] }),
   });
 
 describe("/api/lessons", () => {
@@ -99,4 +99,10 @@ describe("safeReturn", () => {
       expect(safeReturn(raw)).toBe("/");
     },
   );
+});
+
+it('rejects a lesson save from an old account tab before touching the database', async () => {
+  m.session.mockResolvedValue('different-owner');
+  expect((await PUT(put(done))).status).toBe(409);
+  expect(m.execute).not.toHaveBeenCalled();
 });

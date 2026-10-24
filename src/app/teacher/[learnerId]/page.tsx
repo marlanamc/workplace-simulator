@@ -129,7 +129,7 @@ export default async function StudentProgressPage({
           ) : (
             <div className="mt-3 flex flex-col gap-3">
               {submissions.map((s) => (
-                <SubmissionCard key={s.id} submission={s} dim={Boolean(s.teacherNote)} />
+                <SubmissionCard actorId={myId} key={s.id} submission={s} dim={Boolean(s.teacherNote)} />
               ))}
             </div>
           )}

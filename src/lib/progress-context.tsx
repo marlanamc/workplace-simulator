@@ -193,7 +193,7 @@ export function ProgressProvider({
     setRouteSaving(true);
     setRouteError(false);
     try {
-      const result = await persistCourseRoute(route);
+      const result = await persistCourseRoute(learnerId, route);
       if (!result.ok) throw new Error('Route not saved');
       setCourseRoute(route);
       setProgressEpoch((n) => n + 1);
@@ -201,7 +201,7 @@ export function ProgressProvider({
       setCelebrateTrack(null);
     } catch { setRouteError(true); }
     finally { setRouteSaving(false); }
-  }, [setCelebrateLevel]);
+  }, [learnerId, setCelebrateLevel]);
   // 1. Hydration: story flags are localStorage-only. Reading them in a useState
   // initializer makes SSR paint Welcome/ActIntro while the client skips them.
   // Same pattern as LoginForm — server snapshot is empty (+ bridge path from
@@ -250,7 +250,7 @@ export function ProgressProvider({
     setRungMap(next);
     saveRungMap(learnerId, next);
     const state = next[skillKey];
-    if (state) syncSkillRun(skillKey, state);
+    if (state) syncSkillRun(learnerId, skillKey, state);
   }, [learnerId]);
 
   const [langOverride, setLangState] = useState<Lang | null>(null);
@@ -275,16 +275,16 @@ export function ProgressProvider({
   const pointsTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const saveOpeningReply = useCallback(async (reply: OpeningReply) => {
-    const result = await recordOpeningReply(reply);
+    const result = await recordOpeningReply(learnerId, reply);
     if (!result.ok) return false;
     setOpeningReplies((prev) => [...prev.filter((r) => r.messageId !== reply.messageId), reply]);
     return true;
-  }, []);
+  }, [learnerId]);
 
   const dismissFeedback = useCallback((id: string) => {
     setPendingFeedback((prev) => prev.filter((f) => f.id !== id));
-    markMyFeedbackSeen(id);
-  }, []);
+    markMyFeedbackSeen(learnerId, id);
+  }, [learnerId]);
 
   // Saving the language to the account (it follows the learner to any
   // Chromebook). Nothing waits on it: the switch is already on screen. Until
@@ -297,14 +297,14 @@ export function ProgressProvider({
   const langSaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const saveLang = useCallback((next: Lang) => {
     langSaves.current = langSaves.current
-      .then(() => saveMyLang(next))
+      .then(() => saveMyLang(learnerId, next))
       .then((result) => {
         if (!result.ok || storage.getString(pendingLangKey) !== next) return;
         storage.remove(pendingLangKey);
         setConfirmedLang(next);
       })
       .catch(() => {});
-  }, [pendingLangKey, setConfirmedLang]);
+  }, [learnerId, pendingLangKey, setConfirmedLang]);
 
   const setLang = useCallback((next: Lang) => {
     setLangState(next);
@@ -345,7 +345,7 @@ export function ProgressProvider({
       return next;
     });
     if (key === BRIDGE_PATH_FLAG && (value === "a" || value === "b")) {
-      persistBridgePath(value);
+      persistBridgePath(learnerId, value);
     }
   }, [learnerId, initialBridgePath]);
 
@@ -368,15 +368,15 @@ export function ProgressProvider({
     setSavingCount((n) => n + 1);
     try {
       if (submission) {
-        const saved = await recordWritingSubmission(taskKey, submission, item.submissionAttemptId!);
+        const saved = await recordWritingSubmission(learnerId, taskKey, submission, item.submissionAttemptId!);
         if (!saved.ok) throw new Error('Writing not saved');
         setWriting((prev) => ({ ...prev, [taskKey]: submission }));
       }
-      const saved = await completeTask(taskKey, badgeKey, confidence);
+      const saved = await completeTask(learnerId, taskKey, badgeKey, confidence);
       if (!saved.ok) throw new Error('Completion not saved');
       const awardedTrack = findTrackForTask(taskKey);
       if (awardedTrack && isTrackComplete(awardedTrack, [...completedRef.current, taskKey])) {
-        const awarded = await awardCertificate(awardedTrack.key);
+        const awarded = await awardCertificate(learnerId, awardedTrack.key);
         if (!awarded.ok) throw new Error('Award not saved');
       }
       pendingRef.current = pendingRef.current.filter((p) => p.taskKey !== taskKey);
@@ -436,10 +436,10 @@ export function ProgressProvider({
 
     // Completion alone is not evidence of an independent, clean skill run.
     return true;
-  }, [courseRoute, queueKey, setCelebrateLevel, setStoryFlag]);
+  }, [learnerId, courseRoute, queueKey, setCelebrateLevel, setStoryFlag]);
 
   const restartLevel = useCallback(async (level: Level) => {
-    const result = await restartLevelProgress(level.key);
+    const result = await restartLevelProgress(learnerId, level.key);
     if (!result.ok) return;
     if (level.key === 'level1') {
       setOpeningReplies([]);

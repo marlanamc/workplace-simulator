@@ -28,7 +28,7 @@ import { logout } from "@/app/actions";
 const FIRST_FREE_TABBING_KEY = LEVELS.find((l) => l.freeTabbing)?.key;
 
 export default function LevelUpCelebration() {
-  const { celebrateLevel, celebrateReturning, dismissLevelCelebration, completedTaskKeys, lang, setLang, bridgePath, courseRoute, saving, saveError } = useProgress();
+  const { learnerId, celebrateLevel, celebrateReturning, dismissLevelCelebration, completedTaskKeys, lang, setLang, bridgePath, courseRoute, saving, saveError } = useProgress();
   const { openApp, minimizeActive } = useWindowManager();
   const dialogRef = useRef<HTMLDivElement>(null);
   // Act II+ openers normally defer to ActIntro and never get recorded here
@@ -134,7 +134,7 @@ export default function LevelUpCelebration() {
           </button>
         ) : mode === "stop" ? (
           <>
-            <form action={logout}>
+            <form action={logout.bind(null, learnerId)}>
               <button
                 type="submit"
                 className="mt-7 inline-flex min-h-[50px] w-full items-center justify-center rounded-full bg-accent px-6 text-[16px] font-medium text-white hover:bg-accent-hover cursor-pointer"
@@ -159,7 +159,7 @@ export default function LevelUpCelebration() {
             >
               {cta}
             </button>
-            <form action={logout}>
+            <form action={logout.bind(null, learnerId)}>
               <button
                 type="submit"
                 className="mt-2 inline-flex min-h-[50px] w-full items-center justify-center rounded-full px-6 text-[16px] font-medium text-text-secondary hover:bg-surface-muted cursor-pointer"

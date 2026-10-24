@@ -16,7 +16,7 @@ export async function jumpToPreset(
   /** A tab opened synchronously in the click handler; the desktop loads there instead. */
   tab?: Window | null,
 ): Promise<boolean> {
-  const result = await setProgressPreset(presetKey);
+  const result = await setProgressPreset(learnerId, presetKey);
   if (!result.ok) {
     tab?.close();
     return false;
