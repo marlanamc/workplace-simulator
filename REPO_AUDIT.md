@@ -98,11 +98,13 @@ Decay now records a separate local checkpoint. Reloads at the same date preserve
 
 Completion no longer implies a clean skill run. Only an explicit observed clean/missed report changes guidance. Browser tests exercise the real provider after corrections/help and verify completion credit without fabricated advancement, while explicit reports still work.
 
-### 18. Runtime submission validation is missing — confirmed exposure, medium under malformed input; high impact
+### 18. Runtime submission validation is missing — FIXED (batch 4, 3/5)
 
 `src/app/actions.ts`, `recordWritingSubmission`, trusts its TypeScript `SubmissionContent` argument at runtime and accepts any task string. An authenticated malformed action request can persist `{lang:"en", fields:{}}`. `src/app/teacher/SubmissionCard.tsx` then calls `content.fields.map`, breaking the class dashboard; desktop restoration similarly trusts stored shapes. Missing tests: malformed action payloads are rejected and malformed legacy rows cannot crash a whole page.
 
 Other action inputs also remain insufficiently checked: `completeTask` accepts arbitrary task/badge/confidence values; `awardCertificate` accepts arbitrary tracks; `syncSkillRun` accepts arbitrary rung/streak/date values. Missing tests: invalid keys, numbers, dates and badge setting prefixes. TypeScript is not a server security boundary.
+
+Actions now validate submission structure/size, known task and track keys, task-specific badge allowlists, confidence and finite bounded skill state. Malformed legacy writing is skipped during restoration and rendered safely in teacher review. Tests exercise rejected mutations and legacy recovery.
 
 ### 19. Open tabs can save against a different account after sign-out/sign-in elsewhere — confirmed exposure, medium on shared devices
 

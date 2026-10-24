@@ -1,4 +1,4 @@
-import type { SubmissionContent } from "@/lib/task-types";
+import { parseSubmission } from "@/lib/action-validation";
 import type { TaskKey } from "@/lib/desktop-content";
 import { SKILLS } from "@/lib/skills";
 import NoteForm from "./NoteForm";
@@ -36,7 +36,7 @@ export default function SubmissionCard({
   who?: string;
   dim?: boolean;
 }) {
-  const content = submission.content as SubmissionContent;
+  const content = parseSubmission(submission.content);
   return (
     <article className={`rounded-2xl border border-white/8 p-4 ${dim ? "bg-white/[0.02]" : "bg-white/[0.03]"}`}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -59,7 +59,8 @@ export default function SubmissionCard({
       </div>
 
       <dl className="mt-3 flex flex-col gap-2.5">
-        {content.fields.map((f, i) => (
+        {!content && <p>This saved submission could not be read.</p>}
+        {content?.fields.map((f, i) => (
           <div key={i}>
             <dt className="text-[11px] font-medium uppercase tracking-wide text-[#80868b]">{f.label}</dt>
             <dd className="mt-0.5 whitespace-pre-wrap text-[14px] leading-relaxed text-[#e8eaed]">
@@ -67,7 +68,7 @@ export default function SubmissionCard({
             </dd>
           </div>
         ))}
-        {content.lang === "es" && <p className="text-[11px] text-[#80868b]">Written in Spanish.</p>}
+        {content?.lang === "es" && <p className="text-[11px] text-[#80868b]">Written in Spanish.</p>}
       </dl>
 
       <NoteForm submissionId={submission.id} existingNote={submission.teacherNote} />

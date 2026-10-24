@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { getSessionLearnerId } from "@/lib/auth";
 import { getOpeningReplies, getBadges, getCompletions, getLearnerById, getSkillRungs, getUnseenFeedback, getLearnerSubmissions } from "@/lib/db/queries";
 import type { TaskKey } from "@/lib/desktop-content";
-import type { SubmissionContent } from "@/lib/task-types";
+import { latestValidWriting, parseSubmission } from "@/lib/action-validation";
 import type { Rung, RungMap } from "@/lib/release-ladder";
 import { isJumpTab } from "@/lib/curriculum-catalog";
 import { bridgePathFromBadgeKeys } from "@/lib/bridge-path";
@@ -77,18 +77,11 @@ export default async function DesktopPage({
     completedTaskKeys,
   );
 
-  const initialWriting: Record<string, SubmissionContent> = {};
-  for (const row of settledOrEmpty(writingR, "getLearnerSubmissions")) {
-    if (!initialWriting[row.taskKey]) initialWriting[row.taskKey] = row.content as SubmissionContent;
-  }
-  const initialFeedback = unseenFeedback
-    .filter((f) => f.teacherNote)
-    .map((f) => ({
-      id: f.id,
-      taskKey: f.taskKey,
-      content: f.content as SubmissionContent,
-      note: f.teacherNote as string,
-    }));
+  const initialWriting = latestValidWriting(settledOrEmpty(writingR, "getLearnerSubmissions"));
+  const initialFeedback = unseenFeedback.flatMap(f => {
+    const content = parseSubmission(f.content);
+    return content && f.teacherNote ? [{ id: f.id, taskKey: f.taskKey, content, note: f.teacherNote }] : [];
+  });
 
   return (
     <DesktopClient

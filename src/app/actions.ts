@@ -1,5 +1,6 @@
 "use server";
 
+import { isTaskKey, validCompletion, parseSkillState, parseSubmission, latestValidWriting } from "@/lib/action-validation";
 import { isSubmissionAttemptId } from "@/lib/pending-save";
 import { redirect } from "next/navigation";
 import { clearSessionCookie, getSessionLearnerId } from "@/lib/auth";
@@ -67,6 +68,7 @@ export type Confidence = "low" | "mid" | "high";
 export async function completeTask(taskKey: string, badgeKey?: string, confidence?: Confidence) {
   const learnerId = await getSessionLearnerId();
   if (!learnerId) return { ok: false as const };
+  if (!validCompletion(taskKey, badgeKey, confidence)) return { ok: false as const };
   if (taskKey === 'mail-reply') {
     const existing = await getCompletions(learnerId);
     if (existing.some(row => row.taskKey === taskKey)) {
@@ -92,7 +94,9 @@ export async function syncSkillRun(
 ) {
   const learnerId = await getSessionLearnerId();
   if (!learnerId) return { ok: false as const };
-  await upsertSkillRung(learnerId, skillKey, state);
+  const valid = parseSkillState(state);
+  if (!isTaskKey(skillKey) || !valid) return { ok: false as const };
+  await upsertSkillRung(learnerId, skillKey, valid);
   return { ok: true as const };
 }
 
@@ -104,8 +108,9 @@ export async function syncSkillRun(
 export async function recordWritingSubmission(taskKey: string, content: SubmissionContent, attemptId: string) {
   const learnerId = await getSessionLearnerId();
   if (!learnerId) return { ok: false as const };
-  if (!isSubmissionAttemptId(attemptId)) return { ok: false as const };
-  await recordSubmission(learnerId, taskKey, content, attemptId);
+  const valid = parseSubmission(content);
+  if (!isTaskKey(taskKey) || !valid || !isSubmissionAttemptId(attemptId)) return { ok: false as const };
+  await recordSubmission(learnerId, taskKey, valid, attemptId);
   return { ok: true as const };
 }
 
@@ -117,6 +122,7 @@ export async function saveSubmissionNote(submissionId: string, note: string) {
   if (!teacher || teacher.role !== "teacher") return { ok: false as const };
   const owner = await getSubmissionOwner(submissionId);
   if (!owner || owner.classCode !== teacher.classCode) return { ok: false as const };
+  if (typeof note !== "string" || note.length > 20_000) return { ok: false as const };
   const trimmed = note.trim();
   if (!trimmed) return { ok: false as const };
   await setSubmissionNote(submissionId, trimmed);
@@ -135,6 +141,7 @@ export async function markMyFeedbackSeen(submissionId: string) {
 export async function awardCertificate(trackKey: string) {
   const learnerId = await getSessionLearnerId();
   if (!learnerId) return { ok: false as const };
+  if (!TRACKS.some(track => track.key === trackKey)) return { ok: false as const };
   await awardBadge(learnerId, `track:${trackKey}`);
   return { ok: true as const };
 }
@@ -151,6 +158,7 @@ export async function setProgressPreset(presetKey: string | "all") {
   // Studio-only, and it wipes progress: check the same gate the page does.
   if (!canUseStudio(await getLearnerById(learnerId))) return { ok: false as const };
 
+  if (typeof presetKey !== "string") return { ok: false as const };
   const { levelKey, path } = presetKey === "all" ? { levelKey: "all" as const, path: undefined } : parsePresetKey(presetKey);
 
   if (levelKey !== "all" && levelKey !== "core-complete" && !LEVELS.some((l) => l.key === levelKey)) {
@@ -178,6 +186,7 @@ export async function setProgressPreset(presetKey: string | "all") {
 export async function persistBridgePath(path: BridgePath) {
   const learnerId = await getSessionLearnerId();
   if (!learnerId) return { ok: false as const };
+  if (path !== "a" && path !== "b") return { ok: false as const };
   await deleteBadges(learnerId, [...BRIDGE_PATH_BADGES]);
   await awardBadge(learnerId, bridgePathBadge(path));
   return { ok: true as const };
@@ -213,9 +222,7 @@ export async function getMyWriting() {
   const learnerId = await getSessionLearnerId();
   if (!learnerId) throw new Error('Sign in to load your writing');
   const rows = await getLearnerSubmissions(learnerId);
-  const latest: Record<string, SubmissionContent> = {};
-  for (const row of rows) if (!latest[row.taskKey]) latest[row.taskKey] = row.content as SubmissionContent;
-  return latest;
+  return latestValidWriting(rows);
 }
 
 /** Identity comes exclusively from the session. Retries preserve the first saved response. */
