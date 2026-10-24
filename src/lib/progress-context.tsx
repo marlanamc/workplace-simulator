@@ -240,15 +240,8 @@ export function ProgressProvider({
   useEffect(() => {
     rungMapRef.current = rungMap;
   }, [rungMap]);
-  // Skills a task self-reported this session via `useSkillGuidance` (mail,
-  // shift-review, account-recovery, schedule). `markComplete` records an
-  // automatic clean run for every other task so all ~35 feed the ladder, and
-  // this set keeps it from double-counting the ones that report their own
-  // clean/missed nuance.
-  const reportedSkillsRef = useRef<Set<string>>(new Set());
-
+  // Only explicitly observed performance changes guidance support.
   const applySkillRun = useCallback((skillKey: string, clean: boolean) => {
-    reportedSkillsRef.current.add(skillKey);
     const now = new Date().toISOString();
     const prev = rungMapRef.current;
     const next = clean ? recordCleanRun(prev, skillKey, now) : recordMissedRun(prev, skillKey, now);
@@ -441,13 +434,9 @@ export function ProgressProvider({
 
 
 
-    // Every task feeds the release ladder. Tasks that ran `useSkillGuidance`
-    // already reported their own clean/missed run; the rest get an automatic
-    // clean run here (the ladder "only loosens, never punishes").
-    // Adjacent opening practice is not evidence of independent mastery.
-    if (taskKey !== 'mail-reply' && !reportedSkillsRef.current.has(taskKey)) applySkillRun(taskKey, true);
+    // Completion alone is not evidence of an independent, clean skill run.
     return true;
-  }, [courseRoute, applySkillRun, queueKey, setCelebrateLevel, setStoryFlag]);
+  }, [courseRoute, queueKey, setCelebrateLevel, setStoryFlag]);
 
   const restartLevel = useCallback(async (level: Level) => {
     const result = await restartLevelProgress(level.key);

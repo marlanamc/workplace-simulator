@@ -92,9 +92,11 @@ Every miss now clears the clean-run streak. One miss still preserves the current
 
 Decay now records a separate local checkpoint. Reloads at the same date preserve the rung and actual practice date; another step down requires another full gap. A real practice run resets the checkpoint. Tests include serialized-cache reload and subsequent gaps.
 
-### 17. The guidance ladder treats unobserved performance as clean performance — confirmed design risk, medium
+### 17. The guidance ladder treats unobserved performance as clean performance — FIXED (batch 4, 2/5)
 
 `ProgressProvider.markComplete` automatically calls `applySkillRun(taskKey, true)` for tasks that did not explicitly report a skill run. Most task handlers use `useNudge` rather than reporting misses/help use. A completion after many corrections can therefore increase a clean-run rung. Missing tests: help use and wrong attempts in representative automatically tracked tasks must produce the intended rung transition. This should not be presented as assessed mastery.
+
+Completion no longer implies a clean skill run. Only an explicit observed clean/missed report changes guidance. Browser tests exercise the real provider after corrections/help and verify completion credit without fabricated advancement, while explicit reports still work.
 
 ### 18. Runtime submission validation is missing — confirmed exposure, medium under malformed input; high impact
 
