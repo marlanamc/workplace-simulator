@@ -86,9 +86,11 @@ Every miss now clears the clean-run streak. One miss still preserves the current
 
 ## Remaining findings, ranked
 
-### 16. Gap decay can apply repeatedly without any new elapsed time — confirmed, medium when only the local cache exists
+### 16. Gap decay can apply repeatedly without any new elapsed time — FIXED (batch 4, 1/5)
 
 `applyGapDecay` lowers the rung but keeps the same old `lastPracticedAt`. Applying it twice for the same date turns rung 4 → 3 → 2. Provider initialization saves the decayed local copy, so repeated reloads can repeatedly decay a locally cached skill if no server value replaces it. Missing test: decay is idempotent for the same gap/date; record a decay checkpoint separately from actual practice time.
+
+Decay now records a separate local checkpoint. Reloads at the same date preserve the rung and actual practice date; another step down requires another full gap. A real practice run resets the checkpoint. Tests include serialized-cache reload and subsequent gaps.
 
 ### 17. The guidance ladder treats unobserved performance as clean performance — confirmed design risk, medium
 

@@ -10,6 +10,8 @@ export interface SkillRungState {
   cleanRunStreak: number;
   missStreak: number;
   lastPracticedAt: string;
+  /** Local decay checkpoint; never claims the learner practiced. */
+  lastDecayedAt?: string;
 }
 
 export type RungMap = Record<string, SkillRungState>;
@@ -61,7 +63,7 @@ export function recordMissedRun(map: RungMap, skillKey: string, now: string): Ru
 
   return {
     ...map,
-    [skillKey]: { ...prev, cleanRunStreak: 0, missStreak, lastPracticedAt: now },
+    [skillKey]: { rung: prev.rung, cleanRunStreak: 0, missStreak, lastPracticedAt: now },
   };
 }
 
@@ -71,10 +73,12 @@ export function applyGapDecay(map: RungMap, now: string): RungMap {
   const next: RungMap = {};
 
   for (const [skillKey, state] of Object.entries(map)) {
-    const lastMs = new Date(state.lastPracticedAt).getTime();
+    const practicedMs = new Date(state.lastPracticedAt).getTime();
+    const decayMs = state.lastDecayedAt ? new Date(state.lastDecayedAt).getTime() : NaN;
+    const lastMs = Number.isFinite(decayMs) ? Math.max(practicedMs, decayMs) : practicedMs;
     if (state.rung > 1 && Number.isFinite(lastMs) && nowMs - lastMs >= GAP_DECAY_MS) {
       changed = true;
-      next[skillKey] = { rung: (state.rung - 1) as Rung, cleanRunStreak: 0, missStreak: 0, lastPracticedAt: state.lastPracticedAt };
+      next[skillKey] = { rung: (state.rung - 1) as Rung, cleanRunStreak: 0, missStreak: 0, lastPracticedAt: state.lastPracticedAt, lastDecayedAt: now };
     } else {
       next[skillKey] = state;
     }

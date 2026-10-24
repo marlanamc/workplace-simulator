@@ -81,4 +81,19 @@ describe("release ladder", () => {
     // Rung 1 never decays further.
     expect(applyGapDecay(decayed, DAYS(100))).toBe(decayed);
   });
+  it("decays once per elapsed gap and keeps the actual practice timestamp", () => {
+    const original: RungMap = { mail: { rung: 4, cleanRunStreak: 1, missStreak: 0, lastPracticedAt: T0 } };
+    const once = applyGapDecay(original, DAYS(21));
+    expect(once.mail).toMatchObject({ rung: 3, lastPracticedAt: T0, lastDecayedAt: DAYS(21) });
+    const restored = JSON.parse(JSON.stringify(once));
+    expect(applyGapDecay(restored, DAYS(21))).toBe(restored);
+    expect(applyGapDecay(restored, DAYS(41))).toBe(restored);
+    expect(applyGapDecay(restored, DAYS(42)).mail.rung).toBe(2);
+    expect(recordMissedRun(once, "mail", DAYS(22)).mail.lastDecayedAt).toBeUndefined();
+    const practiced = recordCleanRun(once, "mail", DAYS(22));
+    expect(practiced.mail.lastDecayedAt).toBeUndefined();
+    expect(applyGapDecay(practiced, DAYS(42))).toBe(practiced);
+    expect(original.mail.rung).toBe(4);
+  });
+
 });
