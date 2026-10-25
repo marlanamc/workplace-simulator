@@ -3,11 +3,25 @@
  * on access) and the JSON parse guard live in a single place instead of being
  * re-implemented at every call site.
  *
- * Everything degrades to "no value stored": a read returns the fallback, a
- * write is silently dropped. That is the right behavior for every current
- * caller — language choice, help-ladder rungs, story flags — none of which
- * are load-bearing enough to warrant surfacing a storage error to a learner.
+ * Reads return a fallback. Writes report success; failed recovery-copy writes
+ * are observable so the Job Card can explain what remains only in this tab.
  */
+
+const failedWrites = new Set<string>();
+const listeners = new Set<() => void>();
+export const subscribeStorageFailures = (listener: () => void) => {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+};
+export const hasStorageFailure = () => failedWrites.size > 0;
+function recordWrite(key: string, ok: boolean): boolean {
+  if (typeof window === "undefined") return ok;
+  const before = failedWrites.size;
+  if (ok) failedWrites.delete(key);
+  else if (key.startsWith("ws-task-draft:") || key.startsWith("workplace:pending-saves:") || key.startsWith("ws-rungs:")) failedWrites.add(key);
+  if (before !== failedWrites.size) queueMicrotask(() => listeners.forEach(listener => listener()));
+  return ok;
+}
 
 function area(): Storage | null {
   try {
@@ -27,11 +41,14 @@ export const storage = {
     }
   },
 
-  setString(key: string, value: string): void {
+  setString(key: string, value: string): boolean {
     try {
-      area()?.setItem(key, value);
+      const local = area();
+      if (!local) return recordWrite(key, false);
+      local.setItem(key, value);
+      return recordWrite(key, true);
     } catch {
-      /* private browsing — the value still lives in memory this session */
+      return recordWrite(key, false);
     }
   },
 
@@ -47,11 +64,11 @@ export const storage = {
     }
   },
 
-  setJSON(key: string, value: unknown): void {
+  setJSON(key: string, value: unknown): boolean {
     try {
-      area()?.setItem(key, JSON.stringify(value));
+      return storage.setString(key, JSON.stringify(value));
     } catch {
-      /* private browsing — the value still lives in memory this session */
+      return recordWrite(key, false);
     }
   },
 

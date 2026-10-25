@@ -1,5 +1,7 @@
 "use client";
 
+import StorageRecoveryNotice from "./StorageRecoveryNotice";
+
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { CLOSE_FLAG, CLOSE_LINES, closeStage } from "@/lib/tasks/triage/close-window";
 import { useRouter } from "next/navigation";
@@ -1180,6 +1182,7 @@ export default function JobCard() {
         >
           {script.line}
         </p>
+        {!lesson && <StorageRecoveryNotice lang={lang} />}
 
         {/* Right under the instruction: the facts the step needs, never a
             paragraph retelling the situation (that lives in the email, the

@@ -120,9 +120,11 @@ Retry queues now validate each task, badge, submission and attempt ID before use
 
 ## Remaining findings, ranked
 
-### 21. Local persistence failures are silently discarded — confirmed risk, medium in storage-restricted browsers
+### 21. Local persistence failures are silently discarded — FIXED (batch 5, 1/5)
 
 `storage.setJSON`/`setString` return no success signal, even though they now store important pending submissions and unsaved writing. If storage is unavailable or full, the in-memory retry works only until reload. The wrapper's comment still describes all callers as non-load-bearing. Missing test: force storage writes to throw, fail the server save, then verify the user receives an accurate recovery state through the Job Card.
+
+Storage writes now return success and track failed recovery-copy writes. The Job Card explains that unsaved work remains only in the current tab, alongside existing server retry controls. Browser regression covers blocked storage plus a rejected server save, retained in-memory work and successful retry.
 
 ### 22. Skill synchronization can lose newer state — confirmed race/failure mode, medium
 

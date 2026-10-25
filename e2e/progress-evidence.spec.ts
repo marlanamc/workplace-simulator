@@ -9,12 +9,13 @@ test.beforeAll(async () => {
       import { createRoot } from 'react-dom/client';
       import { ProgressProvider, useProgress } from './src/lib/progress-context';
       import { useNudge } from './src/lib/use-nudge';
+      import StorageRecoveryNotice from './src/components/task/StorageRecoveryNotice';
       import { useTaskDraft } from './src/lib/use-task-draft';
       function Probe() {
         const p = useProgress(); const {say, nudge} = useNudge();
         const [bullets, setBullets] = useTaskDraft('resume-build', 'bullets', ['']);
         return <><button onClick={()=>say('Correction')}>Wrong attempt</button><button onClick={()=>say('Help used')}>Help</button>
-          <span>{typeof nudge === 'object' ? nudge.body : nudge}</span>
+          <StorageRecoveryNotice lang={p.lang} /><output data-testid="save-error">{String(p.saveError)}</output><span>{typeof nudge === 'object' ? nudge.body : nudge}</span>
           <button onClick={()=>p.markComplete('enrollment')}>Finish</button>
           <button onClick={()=>p.recordSkillRun('enrollment',{clean:true})}>Observed clean</button>
           <button onClick={()=>p.recordSkillRun('enrollment',{clean:false})}>Observed miss</button>
@@ -29,7 +30,7 @@ test.beforeAll(async () => {
     jsx: 'automatic', bundle: true, write: false, platform: 'browser', format: 'iife', define: { 'process.env.NODE_ENV': '"test"' },
     plugins: [{ name: 'actions', setup(builder) {
       builder.onResolve({ filter: /(?:@\/app\/actions|\.\.\/app\/actions)$/ }, () => ({ path: 'actions', namespace: 'fixture' }));
-      builder.onLoad({ filter: /.*/, namespace: 'fixture' }, () => ({ contents: actions.map(name => `export async function ${name}(){return {ok:true}}`).join('\n') }));
+      builder.onLoad({ filter: /.*/, namespace: 'fixture' }, () => ({ contents: actions.map(name => `export async function ${name}(){if(window.failSave) throw new Error("offline"); return {ok:true}}`).join('\n') }));
     } }],
   });
   bundle = result.outputFiles[0].text;
@@ -72,5 +73,22 @@ test('corrupt caches recover safely and valid edits survive reload', async ({ pa
   await page.reload();
   await expect(page.getByTestId('bullets')).toHaveText('Saved bullet');
   await page.getByRole('button', { name: 'Finish', exact: true }).click();
+  await expect(page.getByTestId('completed')).toHaveText('enrollment');
+});
+
+test('blocked local storage and a failed server save keep a truthful recovery notice', async ({ page }) => {
+  await page.evaluate(() => {
+    Object.defineProperty(window, 'failSave', {value:true, writable:true});
+    Storage.prototype.setItem = () => { throw new DOMException('Quota exceeded', 'QuotaExceededError'); };
+  });
+  await page.getByRole('button', {name:'Edit draft', exact:true}).click();
+  await expect(page.getByTestId('storage-recovery')).toContainText('only in this tab');
+  await page.getByRole('button', {name:'Finish', exact:true}).click();
+  await expect(page.getByTestId('save-error')).toHaveText('true');
+  await expect(page.getByTestId('completed')).toHaveText('');
+  await expect(page.getByTestId('bullets')).toHaveText('Saved bullet');
+  await page.evaluate(() => { Object.defineProperty(window, 'failSave', {value:false}); });
+  await page.getByRole('button', {name:'Retry', exact:true}).click();
+  await expect(page.getByTestId('save-error')).toHaveText('false');
   await expect(page.getByTestId('completed')).toHaveText('enrollment');
 });
