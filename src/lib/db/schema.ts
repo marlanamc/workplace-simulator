@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import { index, integer, jsonb, pgTable, text, timestamp, unique, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 export const learners = pgTable("learners", {
@@ -10,7 +11,7 @@ export const learners = pgTable("learners", {
   /** "en" or "es": the language the simulator opens in, on any device. Null before it was saved. */
   lang: text("lang"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}, t => [uniqueIndex("learners_login_identity_uq").on(sql`lower(trim(${t.displayName}))`, sql`upper(trim(${t.classCode}))`)]);
 
 export const taskCompletions = pgTable("task_completions", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -48,7 +49,7 @@ export const badges = pgTable("badges", {
   learnerId: uuid("learner_id").notNull().references(() => learners.id, { onDelete: "cascade" }),
   badgeKey: text("badge_key").notNull(),
   awardedAt: timestamp("awarded_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}, t => [uniqueIndex("badges_learner_key_uq").on(t.learnerId, t.badgeKey)]);
 
 /** What a learner actually wrote in a later-act task. One row per submit (history kept
  *  so a revision after a teacher note is visible next to the original). */

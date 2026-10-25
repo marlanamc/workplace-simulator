@@ -11,7 +11,7 @@ vi.mock("@/lib/db/queries", () => ({
 vi.mock("@/lib/auth", () => ({
   setSessionCookie: m.cookie,
   hashPin: vi.fn(),
-  verifyPin: vi.fn(),
+  verifyPin: vi.fn().mockResolvedValue(true),
 }));
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 import { loginOrSignup } from "@/app/login/actions";

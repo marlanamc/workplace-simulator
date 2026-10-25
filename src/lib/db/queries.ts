@@ -27,11 +27,9 @@ export async function findLearner(displayName: string, classCode: string) {
     .where(
       and(
         sql`lower(trim(${learners.displayName})) = ${normalizeLearnerName(displayName)}`,
-        eq(learners.classCode, classCode),
+        sql`upper(trim(${learners.classCode})) = ${classCode.trim().toUpperCase()}`,
       ),
     )
-    // Duplicates from before this matched case-insensitively still exist, and
-    // the earliest row is the one carrying the learner's real progress.
     .orderBy(asc(learners.createdAt));
   return rows[0] ?? null;
 }
@@ -46,9 +44,12 @@ export async function createLearner(displayName: string, pinHash: string, classC
   const db = getDb();
   const rows = await db
     .insert(learners)
-    .values({ displayName, pinHash, classCode, lang })
+    .values({ displayName: displayName.trim(), pinHash, classCode: classCode.trim().toUpperCase(), lang })
+    .onConflictDoNothing()
     .returning();
-  return rows[0];
+  const learner = rows[0] ?? await findLearner(displayName, classCode);
+  if (!learner) throw new Error("Account creation did not return an identity");
+  return learner;
 }
 
 export async function setLearnerLang(id: string, lang: Lang) {
@@ -75,12 +76,9 @@ export async function recordCompletion(
 
 export async function awardBadge(learnerId: string, badgeKey: string) {
   const db = getDb();
-  const existing = await db
-    .select()
-    .from(badges)
-    .where(and(eq(badges.learnerId, learnerId), eq(badges.badgeKey, badgeKey)));
-  if (existing[0]) return existing[0];
-  const rows = await db.insert(badges).values({ learnerId, badgeKey }).returning();
+  const inserted = await db.insert(badges).values({ learnerId, badgeKey }).onConflictDoNothing().returning();
+  if (inserted[0]) return inserted[0];
+  const rows = await db.select().from(badges).where(and(eq(badges.learnerId, learnerId), eq(badges.badgeKey, badgeKey)));
   return rows[0];
 }
 

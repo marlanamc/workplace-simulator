@@ -132,11 +132,13 @@ Storage writes now return success and track failed recovery-copy writes. The Job
 
 Skill writes now serialize per skill, catch failures and retain retryable state. Reload chooses the newest practice timestamp and retries newer local work; equal-date local decay checkpoints survive. Database upserts reject older/equal timestamps and propagate failures. Local event timestamps advance monotonically, even within one millisecond.
 
-### 23. Account creation and badge awards use check-then-insert without uniqueness — confirmed race, medium-low
+### 23. Account creation and badge awards use check-then-insert without uniqueness — FIXED (batch 5, 3/5)
 
 `loginOrSignup`/`findLearner`/`createLearner` can create duplicate normalized name/class accounts concurrently; the schema has no unique constraint for that identity. `awardBadge` has the same pattern for learner/badge. Later sign-in chooses the earliest duplicate, potentially making progress on another row inaccessible. Missing tests: concurrent creation and concurrent badge award. Existing duplicate data needs a migration plan before adding constraints.
 
 Two different learners sharing the same first name and class code also compete for one login identity regardless of PIN; this is a product identity limitation, not solved by uniqueness alone.
+
+Normalized login identities and learner/badge pairs now have unique indexes. Inserts resolve conflicts, and signup verifies the winning account’s PIN before issuing a session. The transactional migration fails safely on existing duplicates; `docs/identity-migration.md` documents inspection and history-preserving reconciliation before deployment.
 
 ### 24. Four-digit PIN authentication has no repository-level attempt throttling — confirmed exposure, occurrence depends on abuse
 

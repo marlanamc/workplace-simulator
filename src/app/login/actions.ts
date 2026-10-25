@@ -46,6 +46,8 @@ export async function loginOrSignup(_prev: LoginResult, formData: FormData): Pro
     const pinHash = await hashPin(pin);
     const lang = langToSaveAtSignIn({ isNew: true, account: null, loginPage }) ?? "en";
     const learner = await createLearner(displayName, pinHash, classCode, lang);
+    // A concurrent signup may have won this normalized identity with another PIN.
+    if (!(await verifyPin(pin, learner.pinHash))) return { error: "wrongPin" };
     await setSessionCookie(learner.id);
   }
 
