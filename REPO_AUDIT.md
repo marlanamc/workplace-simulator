@@ -1,6 +1,6 @@
 # Repository audit — 24 October 2026
 
-Twenty fixes across four batches of five commits. The latest batch fixes ranks 16–20 only; ranks 21–40 remain open.
+Twenty-five fixes across five batches of five commits. The latest batch fixes ranks 21–25 only; ranks 26–40 remain open.
 
 ## Scope and evidence
 
@@ -118,7 +118,7 @@ Lesson PUTs and Story/Studio/teacher actions now require the identity expected b
 
 Retry queues now validate each task, badge, submission and attempt ID before use. Draft restoration checks array elements and nested records, with explicit validators for nullable choices and structured empty records. Story flags, cached rungs and opening replies also validate their stored shapes. Unit regressions cover malformed queues and nested values; a real-provider browser regression verifies safe recovery and persistence of valid edits after reload.
 
-## Remaining findings, ranked
+## Fifth batch fixes: ranks 21–25
 
 ### 21. Local persistence failures are silently discarded — FIXED (batch 5, 1/5)
 
@@ -146,9 +146,13 @@ Normalized login identities and learner/badge pairs now have unique indexes. Ins
 
 An atomic PostgreSQL reservation limits each normalized name/class identity to five sign-in attempts per fifteen-minute window, across server instances and including teacher accounts. Missing limiter infrastructure fails closed. Rejections use one bilingual message for invalid credentials and throttling, with recovery guidance. Automatic account creation still inherently distinguishes successful signup from failed authentication; this does not claim to make the signup flow enumeration-proof.
 
-### 25. Signed session tokens never expire on the server — confirmed exposure, occurrence depends on token capture
+### 25. Signed session tokens never expire on the server — FIXED (batch 5, 5/5)
 
 `src/lib/auth.ts` signs only the learner ID. Browser cookie `maxAge` is six months, but `decodeSession` validates no issued/expiry timestamp, and logout only deletes the browser copy. A copied valid token remains reusable until the secret changes or the account disappears. Missing tests: server-enforced expiry and revocation policy. This is separate from the otherwise tested HMAC tamper protection.
+
+Tokens now sign a version, issue/expiry times and a unique session ID. Every authenticated request checks expiry and a live server session; logout revokes that session before deleting its cookie. Expired, malformed, legacy and revoked tokens fail closed. The session migration must precede deployment, and existing users must sign in again.
+
+## Remaining findings, ranked
 
 ### 26. Migration history cannot bootstrap a fresh database — confirmed, medium-low during provisioning
 
@@ -283,11 +287,33 @@ This batch fixes ranks 16–20 in order, one commit each:
 | 17 | `c661e4f` | Require observed performance before changing guidance. |
 | 18 | `ec30929` | Validate action payloads and recover from malformed legacy writing. |
 | 19 | `a3f8bc6` | Reject writes when the rendered account differs from the authenticated session. |
-| 20 | Fifth commit of this batch, containing this report | Validate cached retries, nested drafts and nullable choices. |
+| 20 | `1714487` | Validate cached retries, nested drafts and nullable choices. |
 
 - `npm run check` passed before each commit. Final run: `SAVE_TEST_PG_PORT=55439 npm run check` — lint and TypeScript passed; **102 test files, 3,033 tests passed**, including isolated local PostgreSQL regressions. The first optional database run was blocked by sandbox localhost restrictions; rerunning with local connection access passed.
 - Component browser tests: **7 passed**, covering enrollment restoration and isolation, observed guidance evidence, and corrupted-cache recovery using real client components with mocked server actions.
 - Guest Next.js browser tests: **142 passed**, covering lessons, the lesson library, every reachable lesson in English and Spanish, retry behavior and stale-account rejection. Command: `E2E_PORT=3100 npx playwright test e2e/lessons.spec.ts e2e/lesson-library.spec.ts e2e/lessons-smoke.spec.ts e2e/lesson-save-retry.spec.ts --grep-invert saving --workers=2`.
 - Full authenticated browser flows and Neon transport were not exercised; the configured learner database was not modified.
 - No new database migration is required. Historical guidance inferred from unobserved completions is not retroactively rewritten.
-- Ranks 21–40 remain open. This batch stops after exactly five commits.
+- That batch left ranks 21–40 open and stopped after exactly five commits. The next batch is recorded below.
+
+## Fifth batch verification and limits
+
+This batch fixes ranks 21–25 in order, one commit each:
+
+| Rank | Commit | Result |
+| --- | --- | --- |
+| 21 | `e09bd38` | Report unavailable local recovery copies inside the Job Card. |
+| 22 | `282afa7` | Serialize skill writes, retain failed work and reject stale database updates. |
+| 23 | `3907786` | Enforce normalized login and badge uniqueness; verify the concurrent signup winner's PIN. |
+| 24 | `945b342` | Reserve sign-in attempts atomically across instances, with bilingual cooldown recovery. |
+| 25 | Fifth commit of this batch, containing this report | Enforce session expiry and revoke captured cookies on logout. |
+
+- `npm run check` passed before each commit. Final `SAVE_TEST_PG_PORT=55439 npm run check`: lint and TypeScript passed; **108 test files, 3,053 tests passed**, including the optional isolated PostgreSQL suites.
+- Component browser tests: **11 passed** using `npx playwright test --config playwright.component.config.ts`, exercising real client components with mocked account actions: blocked storage and server failure together, retry, newer cached skill recovery, and English/Spanish login cooldown guidance.
+- Guest Next.js browser suite: **142 passed**. Command: `E2E_PORT=3100 npx playwright test e2e/lessons.spec.ts e2e/lesson-library.spec.ts e2e/lessons-smoke.spec.ts e2e/lesson-save-retry.spec.ts --grep-invert saving --workers=2`.
+- PostgreSQL regressions use a disposable schema in the dedicated local `workplace_save_test` database. They cover a migration blocked by existing duplicates without data loss, concurrent identity/badge inserts, twelve simultaneous login attempts with only five accepted, cooldown recovery, and owner/expiry/revocation checks.
+- Auth tests cover server expiry independently of cookie retention, legacy/malformed/future tokens, expiry tampering, session registration before issuing a cookie, captured-cookie replay after logout and fail-closed database errors.
+- Deployment requires the identity uniqueness, login-attempt and session migrations. Existing duplicates must be reconciled before the uniqueness migration can succeed. No duplicate accounts or learner history were automatically deleted. See `docs/identity-migration.md`.
+- Existing sessions require sign-in again. New sessions keep the existing six-month maximum lifetime and are individually revocable; logout does not revoke other devices. See `docs/authentication-rollout.md`.
+- The configured learner database was not modified. Full authenticated browser flows and Neon transport remain unverified locally. Timestamp ordering prevents older skill writes replacing newer ones; it does not merge simultaneous independent skill events across devices with skewed clocks.
+- Ranks 26–40 remain open. This batch stops after exactly five commits.

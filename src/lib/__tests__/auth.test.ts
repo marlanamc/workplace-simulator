@@ -26,7 +26,7 @@ describe("session tokens", () => {
   });
 
   it("round-trips ids containing a dot (the token's own separator)", () => {
-    // decodeSession splits on the LAST dot; an id with dots must survive.
+    // IDs live inside the signed payload; punctuation must survive.
     const id = "learner.with.dots";
     expect(decodeSession(encodeSession(id))).toBe(id);
   });

@@ -116,3 +116,10 @@ export const loginAttempts = pgTable('login_attempts', {
   attempts: integer('attempts').notNull(),
   windowStartedAt: timestamp('window_started_at', {withTimezone:true}).notNull().defaultNow(),
 }, t => [index('login_attempts_window_idx').on(t.windowStartedAt)]);
+
+/** A signed cookie is usable only while its individual session exists and is unexpired. */
+export const sessions = pgTable('sessions', {
+  id: uuid('id').primaryKey(),
+  learnerId: uuid('learner_id').notNull().references(()=>learners.id,{onDelete:'cascade'}),
+  expiresAt: timestamp('expires_at',{withTimezone:true}).notNull(),
+}, t=>[index('sessions_expiry_idx').on(t.expiresAt)]);

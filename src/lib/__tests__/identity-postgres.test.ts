@@ -1,6 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { drizzle } from 'drizzle-orm/neon-http';
+import { activeSessionQuery } from '../db/session-store';
+import * as schema from '../db/schema';
 import { sql } from 'drizzle-orm';
 import { PgDialect } from 'drizzle-orm/pg-core';
 import { loginAttemptKey, loginAttemptStatement } from '../db/login-attempts';
@@ -38,6 +41,22 @@ describe.skipIf(!port)('identity uniqueness in isolated PostgreSQL',()=>{
     expect(await reserve('2026-10-24T10:14:59Z')).toBe('');
     expect(await reserve('2026-10-24T10:15:00Z')).toBe('1');
     expect(await query('SELECT count(*) FROM login_attempts')).toBe('1');
+  });
+  it('requires an unexpired owner-matched session and rejects a revoked ID',async()=>{
+    const migration=readFileSync('src/lib/db/migrations/20261024-sessions.sql','utf8');
+    await query(migration); await query(migration);
+    const owner=await query("SELECT id FROM learners WHERE display_name='Ana'");
+    const sid='00000000-0000-4000-8000-000000000025';
+    await query(`INSERT INTO sessions VALUES ('${sid}','${owner}','2026-10-24T11:00:00Z')`);
+    const active=(id:string,at:string)=>{
+      const compiled=activeSessionQuery(drizzle.mock({schema}),sid,id,new Date(at)).toSQL();
+      return query(compiled.sql.replace(/\$(\d+)/g,(_,n)=>"'"+String(compiled.params[+n-1]).replaceAll("'","''")+"'"));
+    };
+    expect(await active(owner,'2026-10-24T10:59:59Z')).toBe(sid);
+    expect(await active('00000000-0000-4000-8000-000000000099','2026-10-24T10:59:59Z')).toBe('');
+    expect(await active(owner,'2026-10-24T11:00:00Z')).toBe('');
+    await query(`DELETE FROM sessions WHERE id='${sid}'`);
+    expect(await active(owner,'2026-10-24T10:59:59Z')).toBe('');
   });
   afterAll(async()=>{await query('DROP SCHEMA "'+namespace+'" CASCADE;');});
   it('stops on legacy duplicate identities without discarding either account',async()=>{
