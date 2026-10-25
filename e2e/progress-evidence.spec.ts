@@ -30,7 +30,7 @@ test.beforeAll(async () => {
     jsx: 'automatic', bundle: true, write: false, platform: 'browser', format: 'iife', define: { 'process.env.NODE_ENV': '"test"' },
     plugins: [{ name: 'actions', setup(builder) {
       builder.onResolve({ filter: /(?:@\/app\/actions|\.\.\/app\/actions)$/ }, () => ({ path: 'actions', namespace: 'fixture' }));
-      builder.onLoad({ filter: /.*/, namespace: 'fixture' }, () => ({ contents: actions.map(name => `export async function ${name}(){if(window.failSave) throw new Error("offline"); return {ok:true}}`).join('\n') }));
+      builder.onLoad({ filter: /.*/, namespace: 'fixture' }, () => ({ contents: actions.map(name => `export async function ${name}(...args){if("${name}"==="syncSkillRun"){window.skillSaves??=[];window.skillSaves.push(args);} if(window.failSave) throw new Error("offline"); return {ok:true}}`).join('\n') }));
     } }],
   });
   bundle = result.outputFiles[0].text;
@@ -91,4 +91,22 @@ test('blocked local storage and a failed server save keep a truthful recovery no
   await page.getByRole('button', {name:'Retry', exact:true}).click();
   await expect(page.getByTestId('save-error')).toHaveText('false');
   await expect(page.getByTestId('completed')).toHaveText('enrollment');
+});
+
+test('failed skill sync survives reload and retries the newer cached state', async ({page}) => {
+  await page.evaluate(() => Object.defineProperty(window,'failSave',{value:true}));
+  await page.getByRole('button',{name:'Observed clean',exact:true}).click();
+  await expect(page.getByTestId('rung')).toContainText('"rung":3');
+  await expect(page.getByTestId('save-error')).toHaveText('true');
+  // The fixture's server timestamp is generated at mount. Make the cached event
+  // newer to model the stale server snapshot returned after an offline save.
+  await page.evaluate(() => {
+    const cache = JSON.parse(localStorage.getItem('ws-rungs:owner')!);
+    cache.enrollment.lastPracticedAt = new Date(Date.now()+1000).toISOString();
+    localStorage.setItem('ws-rungs:owner', JSON.stringify(cache));
+  });
+  await page.reload();
+  await expect(page.getByTestId('rung')).toContainText('"rung":3');
+  await expect.poll(()=>page.evaluate(()=>Reflect.get(window,'skillSaves')?.length)).toBe(1);
+  await expect(page.getByTestId('save-error')).toHaveText('false');
 });

@@ -1,5 +1,6 @@
 "use client";
 
+import { createSkillSync, mergeSkillCaches } from "./skill-sync";
 import { parseRungMap, parseStringRecord } from "@/lib/storage-validation";
 import { parsePendingSaves, preparePendingSave, type PendingSave } from "@/lib/pending-save";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
@@ -226,10 +227,9 @@ export function ProgressProvider({
   useEffect(() => {
     storyFlagsRef.current = storyFlags;
   }, [storyFlags]);
+  const [skillRestore] = useState(() => ({ local: loadRungMap(learnerId), server: initialRungs }));
   const [rungMap, setRungMap] = useState<RungMap>(() => {
-    // Server rungs win over the local cache per skill; skills only present locally
-    // (an offline run not yet synced) are kept.
-    const merged = { ...loadRungMap(learnerId), ...initialRungs };
+    const merged = mergeSkillCaches(skillRestore.local, skillRestore.server);
     const decayed = applyGapDecay(merged, new Date().toISOString());
     saveRungMap(learnerId, decayed);
     return decayed;
@@ -241,18 +241,30 @@ export function ProgressProvider({
   useEffect(() => {
     rungMapRef.current = rungMap;
   }, [rungMap]);
+  const [skillSyncError, setSkillSyncError] = useState(false);
+  const [skillSync] = useState(() => createSkillSync(
+    (key, state) => syncSkillRun(learnerId, key, state), setSkillSyncError,
+  ));
+  useEffect(() => {
+    for (const [key, state] of Object.entries(skillRestore.local)) {
+      if (!skillRestore.server[key] || Date.parse(state.lastPracticedAt) > Date.parse(skillRestore.server[key].lastPracticedAt)) {
+        // Decay is local support, not a practice event to synchronize.
+        if (!state.lastDecayedAt) void skillSync.enqueue(key, state);
+      }
+    }
+  }, [skillRestore, skillSync]);
   // Only explicitly observed performance changes guidance support.
   const applySkillRun = useCallback((skillKey: string, clean: boolean) => {
-    const now = new Date().toISOString();
     const prev = rungMapRef.current;
+    const now = new Date(Math.max(Date.now(), (Date.parse(prev[skillKey]?.lastPracticedAt ?? "") || 0) + 1)).toISOString();
     const next = clean ? recordCleanRun(prev, skillKey, now) : recordMissedRun(prev, skillKey, now);
     if (next === prev) return;
     rungMapRef.current = next;
     setRungMap(next);
     saveRungMap(learnerId, next);
     const state = next[skillKey];
-    if (state) syncSkillRun(learnerId, skillKey, state);
-  }, [learnerId]);
+    if (state) void skillSync.enqueue(skillKey, state);
+  }, [learnerId, skillSync]);
 
   const [langOverride, setLangState] = useState<Lang | null>(null);
   // The account's language wins over this device's, so a learner lands in
@@ -485,10 +497,11 @@ export function ProgressProvider({
   const value = useMemo<ProgressValue>(
     () => ({
       courseRoute, chooseCourseRoute, routeSaving,
-      saveError: isClient && (routeError || (pending.length > 0 && savingCount === 0)),
+      saveError: isClient && (routeError || skillSyncError || (pending.length > 0 && savingCount === 0)),
       saving: savingCount > 0,
       writing, openingReplies, setOpeningReplies, saveOpeningReply,
       retrySave: async () => {
+        await skillSync.retry();
         if (routeError && routeAttempt.current) void chooseCourseRoute(routeAttempt.current);
         for (const item of [...pendingRef.current]) await markComplete(item.taskKey, item.badgeKey, item.submission, item.confidence);
       },
@@ -523,7 +536,7 @@ export function ProgressProvider({
       dismissFeedback,
     }),
     [
-      courseRoute, chooseCourseRoute, routeSaving, routeError, pending, savingCount, writing, openingReplies, saveOpeningReply, isClient,
+      skillSync, skillSyncError, courseRoute, chooseCourseRoute, routeSaving, routeError, pending, savingCount, writing, openingReplies, saveOpeningReply, isClient,
       learnerId,
       displayName,
       completedTaskKeys,

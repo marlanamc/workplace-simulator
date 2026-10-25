@@ -375,7 +375,6 @@ export async function upsertSkillRung(
 ) {
   const db = getDb();
   const lastPracticedAt = new Date(state.lastPracticedAt);
-  try {
     await db
       .insert(skillRungs)
       .values({
@@ -388,6 +387,7 @@ export async function upsertSkillRung(
       })
       .onConflictDoUpdate({
         target: [skillRungs.learnerId, skillRungs.skillKey],
+        setWhere: sql`${skillRungs.lastPracticedAt} < ${lastPracticedAt.toISOString()}::timestamptz`,
         set: {
           rung: state.rung,
           cleanRunStreak: state.cleanRunStreak,
@@ -395,11 +395,6 @@ export async function upsertSkillRung(
           lastPracticedAt,
         },
       });
-  } catch (err) {
-    // Write-through only — the client keeps the authoritative localStorage copy,
-    // so a failure here (missing table before `drizzle-kit push`) is non-fatal.
-    if (!isMissingTable(err)) console.error("upsertSkillRung failed", err);
-  }
 }
 
 /** Replace one setting atomically; a failed insert must retain the previous route. */

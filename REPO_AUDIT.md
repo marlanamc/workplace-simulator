@@ -126,9 +126,11 @@ Retry queues now validate each task, badge, submission and attempt ID before use
 
 Storage writes now return success and track failed recovery-copy writes. The Job Card explains that unsaved work remains only in the current tab, alongside existing server retry controls. Browser regression covers blocked storage plus a rejected server save, retained in-memory work and successful retry.
 
-### 22. Skill synchronization can lose newer state — confirmed race/failure mode, medium
+### 22. Skill synchronization can lose newer state — FIXED (batch 5, 2/5)
 
 `applySkillRun` fires `syncSkillRun` without serializing or catching transport rejections. The database upsert blindly replaces state; older requests can arrive last. On load, every server rung overrides the corresponding local rung even if the local practice timestamp is newer. Query-level failures are also swallowed by `upsertSkillRung`, so callers cannot tell that persistence failed. Missing tests: reordered writes, failed sync followed by reload, and newer local versus older server state.
+
+Skill writes now serialize per skill, catch failures and retain retryable state. Reload chooses the newest practice timestamp and retries newer local work; equal-date local decay checkpoints survive. Database upserts reject older/equal timestamps and propagate failures. Local event timestamps advance monotonically, even within one millisecond.
 
 ### 23. Account creation and badge awards use check-then-insert without uniqueness — confirmed race, medium-low
 
