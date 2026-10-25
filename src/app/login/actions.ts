@@ -1,5 +1,6 @@
 "use server";
 
+import { claimLoginAttempt } from "@/lib/db/login-attempts";
 import { safeReturn } from "@/lib/lessons/return";
 import { redirect } from "next/navigation";
 import { setSessionCookie, hashPin, verifyPin } from "@/lib/auth";
@@ -30,6 +31,13 @@ export async function loginOrSignup(_prev: LoginResult, formData: FormData): Pro
   if (!displayName) return { error: "name" };
   if (!PIN_RE.test(pin)) return { error: "pin" };
   if (!classCode) return { error: "classCode" };
+
+  try {
+    if (!(await claimLoginAttempt(displayName, classCode))) return { error: "wrongPin" };
+  } catch {
+    // A missing limiter table or database failure must not open unlimited guesses.
+    return { error: "wrongPin" };
+  }
 
   // The language picked on the login page (Wave 5 F-20, see learner-lang.ts).
   const loginPage = asLang(formData.get("lang"));

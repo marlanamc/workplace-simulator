@@ -1,3 +1,4 @@
+vi.mock("@/lib/db/login-attempts",()=>({claimLoginAttempt:vi.fn().mockResolvedValue(true)}));
 import { expect, it, vi } from 'vitest';
 const m = vi.hoisted(()=>({ find:vi.fn(), create:vi.fn(), verify:vi.fn(), cookie:vi.fn() }));
 vi.mock('../db/queries',()=>({findLearner:m.find,createLearner:m.create,setLearnerLang:vi.fn()}));

@@ -1,3 +1,4 @@
+vi.mock("@/lib/db/login-attempts",()=>({claimLoginAttempt:vi.fn().mockResolvedValue(true)}));
 import { afterEach, expect, it, vi } from "vitest";
 const m = vi.hoisted(() => ({
   find: vi.fn(),

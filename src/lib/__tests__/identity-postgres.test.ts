@@ -1,6 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { sql } from 'drizzle-orm';
+import { PgDialect } from 'drizzle-orm/pg-core';
+import { loginAttemptKey, loginAttemptStatement } from '../db/login-attempts';
 const port = process.env.SAVE_TEST_PG_PORT;
 const namespace = 'identity_test_' + crypto.randomUUID().replaceAll('-', '');
 function query(statement: string): Promise<string> {
@@ -18,6 +21,23 @@ describe.skipIf(!port)('identity uniqueness in isolated PostgreSQL',()=>{
     await query(`CREATE TABLE learners(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), display_name text, class_code text, pin_hash text);
       CREATE TABLE badges(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), learner_id uuid, badge_key text);
       INSERT INTO learners(display_name,class_code,pin_hash) VALUES ('Ana','TEST','one'),(' ana ',' test ','two');`);
+  });
+  it('atomically limits concurrent attempts and recovers after the cooldown', async()=>{
+    await query(readFileSync('src/lib/db/migrations/20261024-login-attempts.sql','utf8'));
+    await query(readFileSync('src/lib/db/migrations/20261024-login-attempts.sql','utf8'));
+    process.env.SESSION_SECRET ??= 'local-test-secret';
+    const key = loginAttemptKey(' Ana ', 'test');
+    expect(key).toBe(loginAttemptKey('ana',' TEST '));
+    expect(key).not.toContain('ana');
+    const reserve = (at:string) => {
+      const compiled = new PgDialect().sqlToQuery(loginAttemptStatement(key, sql`${at}::timestamptz`));
+      return query(compiled.sql.replace(/\$(\d+)/g,(_,n)=>"'"+String(compiled.params[+n-1]).replaceAll("'","''")+"'"));
+    };
+    const responses = await Promise.all(Array.from({length:12},()=>reserve('2026-10-24T10:00:00Z')));
+    expect(responses.filter(Boolean)).toHaveLength(5);
+    expect(await reserve('2026-10-24T10:14:59Z')).toBe('');
+    expect(await reserve('2026-10-24T10:15:00Z')).toBe('1');
+    expect(await query('SELECT count(*) FROM login_attempts')).toBe('1');
   });
   afterAll(async()=>{await query('DROP SCHEMA "'+namespace+'" CASCADE;');});
   it('stops on legacy duplicate identities without discarding either account',async()=>{

@@ -109,3 +109,10 @@ export const lessonSaveEvents = pgTable('lesson_save_events', {
   eventId: uuid('event_id').notNull(),
   state: jsonb('state').notNull(),
 }, t => [unique('lesson_save_events_owner_activity_event').on(t.learnerId, t.activityId, t.eventId)]);
+
+/** Server-shared login reservation windows. Keys are HMACs, not names or PINs. */
+export const loginAttempts = pgTable('login_attempts', {
+  identityKey: text('identity_key').primaryKey(),
+  attempts: integer('attempts').notNull(),
+  windowStartedAt: timestamp('window_started_at', {withTimezone:true}).notNull().defaultNow(),
+}, t => [index('login_attempts_window_idx').on(t.windowStartedAt)]);

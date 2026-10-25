@@ -140,9 +140,11 @@ Two different learners sharing the same first name and class code also compete f
 
 Normalized login identities and learner/badge pairs now have unique indexes. Inserts resolve conflicts, and signup verifies the winning account’s PIN before issuing a session. The transactional migration fails safely on existing duplicates; `docs/identity-migration.md` documents inspection and history-preserving reconciliation before deployment.
 
-### 24. Four-digit PIN authentication has no repository-level attempt throttling — confirmed exposure, occurrence depends on abuse
+### 24. Four-digit PIN authentication has no repository-level attempt throttling — FIXED (batch 5, 4/5)
 
 `src/app/login/actions.ts` checks unlimited PIN guesses and returns a distinct wrong-PIN error for an existing account. This applies to teacher accounts too. No application-level throttling/backoff is present in this repo; deployment-level controls were not inspected. Missing tests: repeated failed attempts, recovery after a cooldown, and enumeration resistance. Keep the low-friction classroom flow while limiting automated guessing.
+
+An atomic PostgreSQL reservation limits each normalized name/class identity to five sign-in attempts per fifteen-minute window, across server instances and including teacher accounts. Missing limiter infrastructure fails closed. Rejections use one bilingual message for invalid credentials and throttling, with recovery guidance. Automatic account creation still inherently distinguishes successful signup from failed authentication; this does not claim to make the signup flow enumeration-proof.
 
 ### 25. Signed session tokens never expire on the server — confirmed exposure, occurrence depends on token capture
 
