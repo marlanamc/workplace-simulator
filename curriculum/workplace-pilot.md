@@ -1,3 +1,8 @@
+> **Parked (Nov 27, 2026).** `/lessons` is the lesson library again, led by the
+> Starting a New Job track. The two pilots below stay reachable at `/lessons/pilot`
+> and `/lessons/onboarding` but are not linked from the home page. `/lessons/reference`
+> redirects to `/lessons`.
+
 # Guided workplace pilot
 
 The new student entry at `/lessons` is an account-free workplace simulation.

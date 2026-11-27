@@ -267,7 +267,7 @@ practice completion. Automated viewport checks do not replace this pilot.
 ## Lesson library discovery
 
 `lesson-library.test.ts` covers any-word, accent-insensitive search in both languages,
-synonyms, quick searches, combined skill filters, topic looks, and validated library
+synonyms, the featured new-job track, combined skill filters, topic looks, and validated library
 return URLs. `lesson-library.spec.ts` covers topic tiles, search with and without
 JavaScript, empty results, language changes, teacher links (`?teacher=1` only), repeat
 practice, done badges after a finish, returning to filtered results, and
@@ -370,8 +370,8 @@ rungs and retained teacher feedback. Production uses Neon’s transactional
 ## Guided workplace pilot
 
 `workplace-pilot.test.ts` checks replenishment quantities, bounded subtraction formulas,
-keyboard text outcomes in both languages, and the email draft threshold. `/lessons` and
-`/lessons/pilot` open the new pilot; older catalog tests start at `/lessons/reference`.
+keyboard text outcomes in both languages, and the email draft threshold. The pilot is
+parked at `/lessons/pilot`; `/lessons` is the library again.
 
 Run `npm run check` and the guest lesson, library, pathways and workspace browser suites
 with `--grep-invert saving`. Verify the pilot in EN/ES: keyboard corrections; cell

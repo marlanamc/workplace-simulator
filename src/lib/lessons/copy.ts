@@ -102,8 +102,9 @@ export const LIBRARY_COPY = {
   search: { en: "Search lessons", es: "Buscar lecciones" },
   searchHint: { en: "Type a word, like email", es: "Escribe una palabra, como correo" },
   searchButton: { en: "Search", es: "Buscar" },
-  try: { en: "Try:", es: "Prueba:" },
-  chooseTopic: { en: "Or pick a topic", es: "O elige un tema" },
+  brand: { en: "Real-Life Workplace Simulator", es: "Simulador laboral de la vida real" },
+  chooseTopic: { en: "Practice one skill", es: "Practica una habilidad" },
+  moreTracks: { en: "More tracks", es: "Más temas de práctica" },
   back: { en: "All topics", es: "Todos los temas" },
   listen: { en: "Listen", es: "Escuchar" },
   otherLang: { en: "Español", es: "English" },
@@ -130,8 +131,8 @@ export const LIBRARY_COPY = {
   forTeachers: { en: "For teachers", es: "Para docentes" },
   hideTeacher: { en: "Hide teacher links", es: "Ocultar enlaces del docente" },
   footer: {
-    en: "Lessons use made-up names and details. This computer remembers what you finish.",
-    es: "Las lecciones usan nombres y datos inventados. Esta computadora recuerda lo que terminas.",
+    en: "Lessons give you sample details to use. Never type a real Social Security number. This computer remembers which lessons you finish.",
+    es: "Las lecciones te dan datos de muestra. Nunca escribas un número de Seguro Social real. Esta computadora recuerda qué lecciones terminas.",
   },
 } satisfies Record<string, Localized>;
 

@@ -141,8 +141,8 @@ progress read as a fresh account. This migration does not rewrite old progress.
 
 ## Lesson mode (every task as a classroom lesson)
 
-`/lessons/reference` preserves the public library of game tasks a teacher can run on their own in class
-(topics at `/lessons/reference`, one topic at `?skill=`, search at `?q=`, Spanish with `?lang=es`,
+`/lessons` is the Real-Life Workplace Simulator's public library of game tasks a teacher or advisor can run in class
+(home at `/lessons`, one topic at `?skill=`, search at `?q=`, Spanish with `?lang=es`,
 teacher preview links with `?teacher=1`). `/lessons/<taskKey>` runs one task
 on the same computer as the game: `<Desktop>` (`src/components/desktop/Desktop.tsx`), the
 Browser, and the Job Card, with no account needed. The hand-built `/practice` activities
@@ -197,16 +197,14 @@ computer lesson; they do not change simulator answers or award credit. See
 
 Students act in the app before requesting teaching feedback from the Job Card, and recover through follow-up emails, sharing changes, and unsubmission. The workspace reuses shared picker, phone, sheet, and email-result components. Completion records remain practice counts, not mastery. Home readiness requires learner observation; see [the collection pilot guide](curriculum/everyday-digital-confidence.md).
 
-The reference library `/lessons/reference` is the earlier student view: short goal pathways above topics, search, and one Start/Do again link per lesson. `/lessons?teacher=1` adds a clearly labeled teacher view, a **Preview student view** link that keeps language/search/topic/pathway, and per-lesson teaching-sequence links. The confidence collection appears only in teacher view; its old unqualified collection URL returns to the student library. Individual printable learner handouts and direct scenario links remain shareable. These are presentation modes, not an authentication boundary.
+The library home shows the featured **Starting a New Job** track (`src/lib/lessons/new-job-track.ts`; steps without a lesson show "Coming soon"), then the other tracks, then topics, with search in the header and one Start/Do again link per lesson. `/lessons/reference` redirects to `/lessons`, keeping its query. `/lessons?teacher=1` adds a clearly labeled teacher view, a **Preview student view** link that keeps language/search/topic/pathway, and per-lesson teaching-sequence links. The confidence collection appears only in teacher view; its old unqualified collection URL returns to the student library. Individual printable learner handouts and direct scenario links remain shareable. These are presentation modes, not an authentication boundary.
 
-Goal pathways in `src/lib/lessons/pathways.ts` group existing lessons for online classwork, workplace communication, and job applications. `/lessons?pathway=classwork` opens a suggested order with no locked steps. Language changes and lesson return links keep the selected pathway; progress reuses existing practice completion records.
+Tracks in `src/lib/lessons/pathways.ts` group existing lessons for online classwork, workplace communication, and getting hired. `/lessons?pathway=classwork` opens a suggested order with no locked steps. Language changes and lesson return links keep the selected pathway; progress reuses existing practice completion records.
 
 ## Guided workplace MVP (November 2026)
 
-`/lessons` now offers a beginner onboarding simulation (You got the job) and the
-supply-order pilot with optional keyboard familiarization. Both use the desktop,
-one-step Job Card coaching, and printable/downloadable practice records.
-`/lessons/onboarding` practices a welcome email, profile name, native download/file
-selection, and attaching a supplied practice document. `/lessons/pilot` opens the supply order.
-The old lesson library remains at `/lessons/reference`; filtered and teacher links still
-work, as do individual lessons and Story mode. See [pilot scope and evidence limits](curriculum/workplace-pilot.md).
+Two parked pilots are reachable only by direct link and are not on the library home:
+`/lessons/onboarding` (a welcome email, profile name, native download/file selection, and
+attaching a supplied practice document) and `/lessons/pilot` (the supply order with optional
+keyboard familiarization). The supply order is meant to become part of a Restaurant & Kitchen
+track, and the keyboard practice part of a Typing & Writing track. See [pilot scope and evidence limits](curriculum/workplace-pilot.md).
