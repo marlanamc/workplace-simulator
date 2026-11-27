@@ -153,22 +153,31 @@ const JobCardContext = createContext<JobCardValue | null>(null);
  */
 const CORRECTION_MS = 20000;
 
-export function JobCardProvider({
-  children,
-  introSeen,
-  onIntroDone,
-}: {
-  children: ReactNode;
-  /** True once the learner has been through the first-run beats. */
-  introSeen: boolean;
-  onIntroDone: () => void;
+type CardProviderProps = { children: ReactNode; introSeen: boolean; onIntroDone: () => void };
+
+export function JobCardProvider(props: CardProviderProps) {
+  const beat = useTaskDraft<number>("tour", TOUR_DRAFT.introBeat, 0);
+  const stage = useTaskDraft<string>("tour", TOUR_DRAFT.practice, "inactive");
+  const move = useTaskDraft<string>("tour", "move-practice", "inactive");
+  return <JobCardStateProvider {...props} beat={beat} stage={stage} move={move} />;
+}
+
+/** Account-free pilot: the same instruction source, without Story draft storage. */
+export function PracticeJobCardProvider({ children }: { children: ReactNode }) {
+  const beat = useState(0);
+  const stage = useState("inactive");
+  const move = useState("inactive");
+  return <JobCardStateProvider introSeen onIntroDone={() => {}} beat={beat} stage={stage} move={move}>{children}</JobCardStateProvider>;
+}
+
+function JobCardStateProvider({ children, introSeen, onIntroDone, beat, stage, move }: CardProviderProps & {
+  beat: [number, React.Dispatch<React.SetStateAction<number>>];
+  stage: [string, React.Dispatch<React.SetStateAction<string>>];
+  move: [string, React.Dispatch<React.SetStateAction<string>>];
 }) {
   const lesson = useLesson();
-  // The welcome beat and the practice stage are tour drafts on this device, so
-  // a reload mid-tour comes back to the same beat and the same practice stage
-  // (Wave 5 F-7). Lesson drafts stay in memory, including optional practice.
-  const [savedBeat, setSavedBeat] = useTaskDraft<number>("tour", TOUR_DRAFT.introBeat, 0);
-  const [savedStage, setSavedStage] = useTaskDraft<string>("tour", TOUR_DRAFT.practice, "inactive");
+  const [savedBeat, setSavedBeat] = beat;
+  const [savedStage, setSavedStage] = stage;
   const introBeat = introSeen ? INTRO_BEATS.length : savedIntroBeat(savedBeat, INTRO_BEATS.length);
   // Story practice only exists on the welcome beat, so old stages stay hidden.
   // Lessons may open it explicitly at any time, using their in-memory draft.
@@ -177,7 +186,7 @@ export function JobCardProvider({
   const setPractice = useCallback((next: CardPractice) => setSavedStage(next.stage), [setSavedStage]);
   // Same pattern, its own draft field: a reload keeps the learner's place in
   // this practice too, and it only exists on the welcome beat, same as above.
-  const [savedMoveStage, setSavedMoveStage] = useTaskDraft<string>("tour", "move-practice", "inactive");
+  const [savedMoveStage, setSavedMoveStage] = move;
   const moveStage = introBeat < INTRO_BEATS.length ? savedMovePracticeStage(savedMoveStage) : "inactive";
   const movePractice = useMemo<MovePractice>(() => ({ stage: moveStage }), [moveStage]);
   const setMovePractice = useCallback((next: MovePractice) => setSavedMoveStage(next.stage), [setSavedMoveStage]);

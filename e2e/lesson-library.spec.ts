@@ -77,18 +77,18 @@ test("no results, language switching, clearing and keyboard search", async ({ pa
   await expect(page.getByTestId("lesson-card-account-recovery")).toBeVisible();
   await expect(page.locator('[data-testid^="lesson-card-"]')).toHaveCount(1);
   await page.getByRole("link", { name: "Todos los temas" }).click();
-  await expect(page).toHaveURL(/\/lessons\?lang=es$/);
+  await expect(page).toHaveURL(/\/lessons\/reference\?lang=es$/);
 });
 
 test("quick searches open results", async ({ page }) => {
-  await page.goto("/lessons");
+  await page.goto("/lessons/reference");
   await page.getByRole("link", { name: "W-4", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: "1 lesson for “W-4”" })).toBeVisible();
   await expect(page.getByTestId("lesson-card-w4-form")).toBeVisible();
 });
 
 for (const width of [390, 640, 1366]) {
-  for (const path of ["/lessons?lang=es", "/lessons?lang=es&skill=spreadsheets", "/lessons?lang=es&q=correo"]) {
+  for (const path of ["/lessons/reference?lang=es", "/lessons?lang=es&skill=spreadsheets", "/lessons?lang=es&q=correo"]) {
     test(`library fits width ${width}: ${path}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 768 });
       await page.goto(path);
@@ -102,7 +102,7 @@ test("search and topic links work without JavaScript", async ({ browser, baseURL
   // A new context does not inherit the config's baseURL (E2E_PORT), so pass it.
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
   const page = await context.newPage();
-  await page.goto("/lessons?lang=es");
+  await page.goto("/lessons/reference?lang=es");
   await page.getByTestId("skill-filter-forms").click();
   await page.getByLabel("Buscar lecciones").fill("W-4");
   await page.getByRole("button", { name: "Buscar", exact: true }).click();
@@ -116,12 +116,12 @@ test("the sign-in screen links to lessons in the chosen language", async ({ page
   await page.getByRole("button", { name: "Español", exact: true }).click();
   await page.getByRole("link", { name: "Practicar una lección, sin iniciar sesión" }).click();
   await expect(page).toHaveURL(/\/lessons\?lang=es$/);
-  await expect(page.getByRole("heading", { name: "O elige un tema", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Práctica laboral", exact: true })).toBeVisible();
 });
 
 for (const lang of ["en", "es"]) {
   test(`${lang}: student library is clean and teacher preview preserves context`, async ({ page }) => {
-    await page.goto(`/lessons?lang=${lang}`);
+    await page.goto(`/lessons/reference?lang=${lang}`);
     await expect(page.getByTestId("confidence-collection")).toHaveCount(0);
     await expect(page.getByTestId("teacher-view-bar")).toHaveCount(0);
     await page.getByTestId("skill-filter-email").click();

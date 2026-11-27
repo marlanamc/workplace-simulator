@@ -136,7 +136,8 @@ export function libraryHref(lang: Lang, skill: SkillTag | null = null, query = "
   if (cleanSearch(query)) params.set("q", cleanSearch(query));
   if (teacher) params.set("teacher", "1");
   if (!skill && !cleanSearch(query) && pathwayByKey(pathway)) params.set("pathway", pathway!);
-  return `/lessons${params.size ? `?${params}` : ""}`;
+  const base = !skill && !cleanSearch(query) && !teacher && !pathwayByKey(pathway) ? "/lessons/reference" : "/lessons";
+  return `${base}${params.size ? `?${params}` : ""}`;
 }
 
 /** Only library routes and supported filters may survive a return link. */
@@ -144,7 +145,7 @@ export function libraryReturn(raw?: string | null, lang?: Lang) {
   try {
     if (!raw?.startsWith("/lessons")) return libraryHref(lang ?? "en");
     const url = new URL(raw, "https://library.invalid");
-    if (url.origin !== "https://library.invalid" || url.pathname !== "/lessons") return libraryHref(lang ?? "en");
+    if (url.origin !== "https://library.invalid" || !["/lessons", "/lessons/reference"].includes(url.pathname)) return libraryHref(lang ?? "en");
     const skill = url.searchParams.get("skill");
     return libraryHref(
       lang ?? (url.searchParams.get("lang") === "es" ? "es" : "en"),

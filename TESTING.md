@@ -366,3 +366,22 @@ reset statements in a PostgreSQL transaction and injects a failure after each
 mutation to check rollback. It also verifies learner/level isolation, reset skill
 rungs and retained teacher feedback. Production uses Neon’s transactional
 `db.batch`; the local adapter tests SQL behavior without calling the Neon service.
+
+## Guided workplace pilot
+
+`workplace-pilot.test.ts` checks replenishment quantities, bounded subtraction formulas,
+keyboard text outcomes in both languages, and the email draft threshold. `/lessons` and
+`/lessons/pilot` open the new pilot; older catalog tests start at `/lessons/reference`.
+
+Run `npm run check` and the guest lesson, library, pathways and workspace browser suites
+with `--grep-invert saving`. Verify the pilot in EN/ES: keyboard corrections; cell
+selection, Enter, Tab, formula bar; incorrect quantities; mail recipient and blank draft
+checks; tab/folder switching without draft loss; review, simulated Sent, window restore,
+download and print. Check narrow screens and refresh/restart privacy. The record states
+that text outcomes and checked quantities do not establish independent proficiency.
+
+`onboarding-pilot.test.ts` verifies Unicode names, the actual downloadable EN/ES files,
+content-based file validation, size/type rejection, and localized instructions. For the
+onboarding UI, check blank-name recovery, a premature submit, a renamed valid sample,
+a misleading filename with wrong content, canceling file selection, attachment removal,
+review, printing, and restarting in Spanish. Native file-picker layout varies by OS.

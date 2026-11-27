@@ -3,7 +3,7 @@ import { waitForInteractive } from "./interactive";
 
 for (const lang of ["en", "es"]) {
   test(`${lang}: pathways precede topics and preserve context through lessons`, async ({ page }, testInfo) => {
-    await page.goto(`/lessons?lang=${lang}`);
+    await page.goto(`/lessons/reference?lang=${lang}`);
     const pathways = page.getByTestId("lesson-pathways");
     await expect(pathways.getByRole("link")).toHaveCount(3);
     const section = await pathways.boundingBox();

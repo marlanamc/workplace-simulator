@@ -1,0 +1,52 @@
+.computer { position: relative; min-height: calc(100dvh - 83px); padding-bottom: 72px; }
+.wallpaper { position: absolute; inset: 0; z-index: 0; }
+.desktopLayout { position: relative; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 16px; padding: 16px; align-items: start; }
+.windowArea { min-width: 0; }
+.browser { overflow: hidden; border-radius: 10px; background: #fff; box-shadow: 0 12px 40px #0005; }
+.browser[hidden], .appContent[hidden] { display: none; }
+.computer .tabs { display: flex; align-items: center; background: #dee3ea; padding: 8px 8px 0; gap: 3px; }
+.computer .tabs button { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 14px; background: transparent; color: #334155; border: 0; border-radius: 9px 9px 0 0; font-size: 14px; }
+.computer .tabs button[aria-selected=true] { background: #fff; }
+.windowButtons { display: flex; margin-left: auto; }
+.address { display: flex; gap: 12px; align-items: center; padding: 10px 20px; background: #f7f9fc; font: 13px Arial, sans-serif; color: #52606f; border-bottom: 1px solid #dce1e5; }
+.address span { background: #edf0f5; padding: 5px 16px; border-radius: 22px; flex: 1; }
+.appContent { height: calc(100dvh - 270px); min-height: 420px; overflow: auto; background: #fff; }
+.shelf { position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; padding: 7px 16px; background: #f5f7f5ee; border-radius: 18px; box-shadow: 0 4px 20px #0003; z-index: 5; }
+.computer .shelf button { display: grid; place-items: center; padding: 8px 13px; border: 0; background: transparent; color: #245c42; }
+.computer .shelf button[aria-pressed=true] { background: #d4e6dc; box-shadow: inset 0 -3px #245c42; }
+.desktopIcons { display: flex; gap: 20px; flex-wrap: wrap; padding: 45px; }
+.computer .desktopIcons button { display: flex; flex-direction: column; align-items: center; gap: 12px; background: #fff; color: #23342e; min-width: 120px; }
+.computer .toolbar { display: flex; gap: 25px; padding: 8px 20px; background: #edf2fa; border-bottom: 1px solid #d8dde4; font: 13px Arial,sans-serif; }
+.computer .formula { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #c9cdd2; padding: 2px 10px; font: 13px Arial,sans-serif; }
+.formula output { min-width: 55px; border-right: 1px solid #ccc; }
+.computer .formula input { border: 0; border-radius: 0; padding: 5px; margin: 0; min-height: 30px; font: 13px Arial,sans-serif; }
+.gridScroll { overflow: auto; flex: 1; }
+.computer .grid { table-layout: fixed; border-collapse: collapse; width: 876px; font: 13px Arial,sans-serif; }
+.grid :is(td,th) { border: 1px solid #dce0e3; padding: 0; height: 29px; }
+.grid th { font-weight: normal; background: #f2f4f7; color: #5b6169; text-align: center; }
+.computer .grid button { width: 100%; min-height: 29px; height: 29px; border: 0; border-radius: 0; background: transparent; padding: 0 6px; margin: 0; font: inherit; color: #202124; white-space: nowrap; overflow: hidden; }
+.computer .grid input { margin: 0; padding: 0 5px; height: 29px; border: 0; border-radius: 0; background: #fff; font: inherit; outline: 2px solid #1a73e8; }
+.grid .selected { box-shadow: inset 0 0 0 2px #1a73e8; }
+.grid .headingCell { background: #edf4ee; font-weight: 600; }
+.sheets { min-height: 100%; }
+.sheetTabs { display: flex; gap: 24px; align-items: center; background: #f8fafd; border-top: 1px solid #dadce0; padding: 10px 25px; font-size: 14px; color: #137333; }
+.mail { background: #f6f8fc; min-height: 100%; font-family: Arial,sans-serif; color: #202124; }
+.mailHeader { display: flex; gap: 20px; align-items: center; padding: 18px 22px; font-size: 22px; }
+.mailHeader span { font-size: 14px; color: #52606f; }
+.mailLayout { display: grid; grid-template-columns: 150px 1fr; min-height: 350px; }
+.computer .mailNav button { display: block; width: 100%; background: transparent; border: 0; border-radius: 0 25px 25px 0; font-size: 14px; padding: 10px 20px; }
+.computer .mailNav button[aria-pressed=true] { background: #d3e3fd; }
+.computer .mailNav .composeButton { background: #c2e7ff; border-radius: 16px; margin: 0 10px 16px; width: calc(100% - 20px); }
+.mailMain { background: #fff; border-radius: 15px 0 0; padding: 24px; min-width: 0; }
+.computer .mailMain label { font: 14px Arial,sans-serif; }
+.computer .mailMain :is(input,textarea) { border: 0; border-bottom: 1px solid #ddd; border-radius: 0; font: 16px Arial,sans-serif; padding: 10px 0; }
+.computer .mailMain textarea { min-height: 160px; }
+.computer .mailMain .send { background: #0b57d0; color: #fff; border: 0; border-radius: 24px; padding: 10px 28px; }
+.printOnly { display: none; }
+@media (max-width: 900px) { .desktopLayout { grid-template-columns: 250px minmax(0,1fr); gap: 10px; padding: 10px; } .computer .tabs button { padding: 8px; } .mailLayout { grid-template-columns: 105px 1fr; } }
+@media (max-width: 650px) { .desktopLayout { display: flex; flex-direction: column; } .windowArea { width: 100%; } .appContent { height: 60dvh; } .computer .tabs { flex-wrap: wrap; } .mailLayout { display: block; } .mailNav { display: flex; flex-wrap: wrap; } .computer .mailNav button { width: auto; } .mailMain { padding: 16px; } }
+@media print { .desktopLayout,.shelf,.wallpaper { display: none; } .computer { padding: 0; min-height: 0; } .printOnly { display: block; } }
+@media (max-width: 650px) {
+  .computer { padding-bottom: 16px; }
+  .shelf { position: relative; bottom: auto; left: auto; transform: none; width: max-content; margin: 12px auto; }
+}

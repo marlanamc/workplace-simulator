@@ -51,7 +51,7 @@ describe("library return navigation", () => {
     const href = libraryHref("es", null, "", true, "classwork");
     expect(href).toBe("/lessons?lang=es&teacher=1&pathway=classwork");
     expect(libraryReturn(href, "en")).toBe("/lessons?teacher=1&pathway=classwork");
-    expect(libraryReturn("/lessons?pathway=invalid")).toBe("/lessons");
+    expect(libraryReturn("/lessons?pathway=invalid")).toBe("/lessons/reference");
     expect(libraryHref("en", "email", "", false, "classwork")).toBe("/lessons?skill=email");
     expect(libraryHref("en", null, "email", false, "classwork")).toBe("/lessons?q=email");
     const returned = new URL(safeReturn("/lessons/mail-reply?returnTo=" + encodeURIComponent(href)), "https://test.invalid");
@@ -77,12 +77,12 @@ describe("library return navigation", () => {
   });
   it("preserves filters while using the current language", () => {
     expect(libraryReturn("/lessons?skill=forms&q=W-4&lang=en", "es")).toBe("/lessons?lang=es&skill=forms&q=W-4");
-    expect(libraryReturn(null, "es")).toBe("/lessons?lang=es");
-    expect(libraryHref("en", null, "   ")).toBe("/lessons");
+    expect(libraryReturn(null, "es")).toBe("/lessons/reference?lang=es");
+    expect(libraryHref("en", null, "   ")).toBe("/lessons/reference");
     expect(libraryReturn("/lessons?skill=forms&teacher=1", "en")).toBe("/lessons?skill=forms&teacher=1");
   });
   it("rejects external, non-library and invalid filter destinations", () => {
-    for (const raw of ["https://evil.test/lessons", "//evil.test/lessons", "/lessons/../teacher", "/lessons/w4-form"]) expect(libraryReturn(raw)).toBe("/lessons");
+    for (const raw of ["https://evil.test/lessons", "//evil.test/lessons", "/lessons/../teacher", "/lessons/w4-form"]) expect(libraryReturn(raw)).toBe("/lessons/reference");
     expect(libraryReturn("/lessons?skill=invalid&preview=1&returnTo=https://evil.test&q=tax")).toBe("/lessons?q=tax");
   });
   it("carries safe context through sign-in without nested return parameters", () => {

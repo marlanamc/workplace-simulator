@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import PracticeDesktop, { type PracticeDesktopProps } from "./PracticeDesktop";
 import { DesktopClock } from "@/components/LiveClock";
 import DesktopIdentity from "@/components/DesktopIdentity";
 import DesktopWallpaper from "@/components/DesktopWallpaper";
@@ -92,7 +93,11 @@ function AppWindow({
  * (`LessonRunner`) both render this; whatever only the story has (My Job,
  * awards, celebrations, teacher notes) comes in through the two slots.
  */
-export default function Desktop({
+export default function Desktop(props: Parameters<typeof StoryDesktop>[0] | { practice: PracticeDesktopProps }) {
+  return "practice" in props ? <PracticeDesktop {...props.practice} /> : <StoryDesktop {...props} />;
+}
+
+function StoryDesktop({
   displayName,
   topInset = 0,
   myJob,

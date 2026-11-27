@@ -23,7 +23,7 @@ export function safeReturn(raw: string | null | undefined): string {
   try {
     const u = new URL(raw, ORIGIN);
     if (u.origin !== ORIGIN) return "/";
-    const isLibrary = u.pathname === "/lessons";
+    const isLibrary = u.pathname === "/lessons" || u.pathname === "/lessons/reference";
     const key = u.pathname.match(/^\/lessons\/([a-z0-9-]+)$/)?.[1];
     if (!isLibrary && !(key && lessonByKey(key))) return "/";
     if (isLibrary) return libraryReturn(raw);
