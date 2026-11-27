@@ -3,6 +3,8 @@
 import { claimLoginAttempt } from "@/lib/db/login-attempts";
 import { safeReturn } from "@/lib/lessons/return";
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
+import { HOME_COOKIE, homePath, isHomeChoice } from "@/lib/home-choice";
 import { setSessionCookie, hashPin, verifyPin } from "@/lib/auth";
 import { createLearner, findLearner, setLearnerLang } from "@/lib/db/queries";
 import { asLang, langToSaveAtSignIn } from "@/lib/learner-lang";
@@ -43,6 +45,8 @@ export async function loginOrSignup(_prev: LoginResult, formData: FormData): Pro
   const loginPage = asLang(formData.get("lang"));
 
   const existing = await findLearner(displayName, classCode);
+  let role = "learner";
+  let lang = loginPage ?? "en";
 
   if (existing) {
     const ok = await verifyPin(pin, existing.pinHash);
@@ -50,15 +54,23 @@ export async function loginOrSignup(_prev: LoginResult, formData: FormData): Pro
     const save = langToSaveAtSignIn({ isNew: false, account: asLang(existing.lang), loginPage });
     if (save) await setLearnerLang(existing.id, save);
     await setSessionCookie(existing.id);
+    role = existing.role;
+    lang = asLang(save ?? existing.lang) ?? lang;
   } else {
     const pinHash = await hashPin(pin);
-    const lang = langToSaveAtSignIn({ isNew: true, account: null, loginPage }) ?? "en";
+    lang = langToSaveAtSignIn({ isNew: true, account: null, loginPage }) ?? "en";
     const learner = await createLearner(displayName, pinHash, classCode, lang);
     // A concurrent signup may have won this normalized identity with another PIN.
     if (!(await verifyPin(pin, learner.pinHash))) return { error: "wrongPin" };
     await setSessionCookie(learner.id);
   }
 
-  const nextRaw = String(formData.get("next") ?? "/");
-  redirect(safeReturn(nextRaw));
+  // A sign-in with somewhere to go (a lesson's Sign in link) goes there.
+  const nextRaw = String(formData.get("next") ?? "");
+  if (nextRaw) redirect(safeReturn(nextRaw));
+  // From the main screen: advisors to their dashboard, everyone else to the
+  // place they chose last time, or the one-time Lessons / Workplace Story choice.
+  if (role === "teacher") redirect("/teacher");
+  const choice = (await cookies()).get(HOME_COOKIE)?.value;
+  redirect(homePath(isHomeChoice(choice) ? choice : null, lang));
 }

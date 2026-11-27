@@ -122,7 +122,7 @@ test("search and topic links work without JavaScript", async ({ browser, baseURL
 test("the sign-in screen links to lessons in the chosen language", async ({ page }) => {
   await page.goto("/login");
   await page.getByRole("button", { name: "Español", exact: true }).click();
-  await page.getByRole("link", { name: "Practicar una lección, sin iniciar sesión" }).click();
+  await page.getByRole("link", { name: "Ir a las lecciones" }).click();
   await expect(page).toHaveURL(/\/lessons\?lang=es$/);
   await expect(page.getByRole("heading", { name: "Practica una habilidad", exact: true })).toBeVisible();
 });

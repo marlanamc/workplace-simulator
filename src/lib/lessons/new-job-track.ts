@@ -19,6 +19,9 @@ export const NEW_JOB_TRACK = {
     es: "Conseguiste el trabajo. Ahora llena tus formularios de empleado nuevo, como lo harás el primer día.",
   },
   start: { en: "Start", es: "Empezar" },
+  continue: { en: "Continue", es: "Continuar" },
+  again: { en: "Do it again", es: "Hacerlo otra vez" },
+  done: { en: "Done", es: "Hecho" },
   soon: { en: "Coming soon", es: "Muy pronto" },
   steps: [
     { label: { en: "Read the welcome email", es: "Leer el correo de bienvenida" } },

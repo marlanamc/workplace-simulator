@@ -4,6 +4,7 @@ vi.mock('../db/login-attempts',()=>({claimLoginAttempt:m.claim}));
 vi.mock('../db/queries',()=>({findLearner:m.find,createLearner:vi.fn(),setLearnerLang:vi.fn()}));
 vi.mock('../auth',()=>({verifyPin:m.verify,hashPin:vi.fn(),setSessionCookie:m.cookie}));
 vi.mock('next/navigation',()=>({redirect:vi.fn()}));
+vi.mock('next/headers',()=>({cookies:async()=>({get:()=>undefined})}));
 import { loginOrSignup } from '@/app/login/actions';
 const form=()=>{const f=new FormData();f.set('displayName','Ana');f.set('pin','1234');f.set('classCode','TEST');return f;};
 beforeEach(()=>{vi.clearAllMocks();m.claim.mockResolvedValue(true);m.find.mockResolvedValue({id:'teacher',role:'teacher',pinHash:'hash',lang:'en'});m.verify.mockResolvedValue(false);});

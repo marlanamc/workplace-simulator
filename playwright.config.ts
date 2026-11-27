@@ -39,6 +39,13 @@ export default defineConfig({
   use: {
     baseURL,
     trace: "retain-on-failure",
+    // Most specs sign up on /login and expect Workplace Story. Without this
+    // preference, sign-in from the main screen asks "Lessons or Workplace
+    // Story?" first. lesson-sign-in.spec.ts clears it to test that choice.
+    storageState: {
+      cookies: [{ name: "home", value: "story", domain: "localhost", path: "/", expires: -1, httpOnly: true, secure: false, sameSite: "Lax" }],
+      origins: [],
+    },
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {

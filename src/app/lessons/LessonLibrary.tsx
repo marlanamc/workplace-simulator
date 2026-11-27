@@ -1,5 +1,7 @@
 import { LESSON_PATHWAYS, PATHWAY_COPY, pathwayByKey } from "@/lib/lessons/pathways";
-import { NEW_JOB_TRACK, firstReadyStep } from "@/lib/lessons/new-job-track";
+import { NEW_JOB_TRACK } from "@/lib/lessons/new-job-track";
+import { getSessionLearnerId } from "@/lib/auth";
+import { getLearnerById } from "@/lib/db/queries";
 import { CONFIDENCE_TITLE } from "@/lib/lessons/confidence";
 import { materialsHref } from "@/lib/lessons/materials-links";
 import Link from "next/link";
@@ -13,6 +15,8 @@ import { SKILL_LABELS, SKILL_LOOK, SKILL_TAGS, isSkillTag, type SkillTag } from 
 import { LibraryDoneProvider, ListenButton, TopicProgress } from "./LibraryDone";
 import { LibraryLessonList, type LibraryRow } from "./LibraryLessonList";
 import { TopicScreen } from "./TopicScreen";
+import { NewJobTrackCard } from "./NewJobTrackCard";
+import { signOutOfLessons } from "./actions";
 
 export const metadata = {
   title: "Lessons | Real-Life Workplace Simulator",
@@ -22,6 +26,16 @@ export const metadata = {
 const atkinson = Atkinson_Hyperlegible_Next({ subsets: ["latin"], weight: ["400", "500", "700", "800"] });
 
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+
+/** The signed-in learner, or null. A failed session lookup shows the page signed out rather than failing it. */
+async function signedInLearner() {
+  try {
+    const id = await getSessionLearnerId();
+    return id ? await getLearnerById(id) : null;
+  } catch {
+    return null;
+  }
+}
 
 const inSkill = (skill: SkillTag) => LESSONS.filter((l) => l.skills.includes(skill));
 
@@ -95,7 +109,8 @@ export default async function LessonsPage({
         : `${LIBRARY_COPY.ask[lang]} ${NEW_JOB_TRACK.title[lang]}. ${NEW_JOB_TRACK.summary[lang]} ${LIBRARY_COPY.moreTracks[lang]}: ${LESSON_PATHWAYS.map(p => p.title[lang]).join(", ")}. ${LIBRARY_COPY.chooseTopic[lang]}: ${tags.map((t) => SKILL_LABELS[t][lang]).join(", ")}`;
 
   const Ask = view === "home" ? "h1" : "p";
-  const ready = firstReadyStep();
+  const learner = await signedInLearner();
+  const signInHref = `/login?next=${encodeURIComponent(here)}`;
 
   return (
     <LibraryDoneProvider lessonKeys={LESSONS.map((l) => l.taskKey)}>
@@ -135,7 +150,26 @@ export default async function LessonsPage({
                   {LIBRARY_COPY.back[lang]}
                 </Link>
               )}
-              <div className="ml-auto flex shrink-0 flex-wrap gap-2.5">
+              <div className="ml-auto flex shrink-0 flex-wrap items-center gap-2.5">
+                {learner ? (
+                  <form action={signOutOfLessons.bind(null, lang)} className="flex items-center gap-3" data-testid="lessons-account">
+                    <span className="text-[16px] text-harbor-header-muted">{fill(LIBRARY_COPY.signedInAs[lang], { name: learner.displayName })}</span>
+                    <button
+                      type="submit"
+                      className="flex min-h-12 cursor-pointer items-center rounded-full border border-white/40 bg-transparent px-5 text-[16px] font-bold text-white hover:bg-white/12"
+                    >
+                      {LIBRARY_COPY.signOut[lang]}
+                    </button>
+                  </form>
+                ) : (
+                  <Link
+                    href={signInHref}
+                    data-testid="lessons-sign-in"
+                    className="flex min-h-12 items-center rounded-full bg-white px-5 text-[16px] font-bold text-harbor-navy hover:bg-[#e4ecf7]"
+                  >
+                    {LIBRARY_COPY.signIn[lang]}
+                  </Link>
+                )}
                 <ListenButton lang={lang} text={spoken}>
                   <Volume2 size={20} aria-hidden />
                   {LIBRARY_COPY.listen[lang]}
@@ -189,52 +223,21 @@ export default async function LessonsPage({
 
         <main className={`mx-auto flex w-full max-w-[1120px] flex-1 flex-col gap-12 px-5 pb-14 ${view === "home" ? "-mt-24" : "pt-6"}`}>
           {view === "home" && (
-            <section
-              aria-labelledby="new-job-heading"
-              data-testid="new-job-track"
-              className="relative flex flex-wrap overflow-hidden rounded-2xl bg-white shadow-[0_18px_40px_-24px_rgba(0,0,0,0.4)]"
-            >
-              <div className="flex min-w-0 flex-[999_1_420px] flex-col gap-3.5 p-7 sm:p-9">
-                <span className="self-start rounded-md bg-harbor-signal px-2.5 py-1 text-[13px] font-bold tracking-[0.1em] text-harbor-navy uppercase">
-                  {NEW_JOB_TRACK.eyebrow[lang]}
-                </span>
-                <h2 id="new-job-heading" className="m-0 text-[clamp(27px,3.4vw,34px)] leading-tight font-extrabold text-balance">
-                  {NEW_JOB_TRACK.title[lang]}
-                </h2>
-                <p className="m-0 max-w-[46ch] text-lg leading-normal text-harbor-muted">{NEW_JOB_TRACK.summary[lang]}</p>
-                {ready?.taskKey && (
-                  <Link
-                    data-testid="new-job-start"
-                    href={lessonHref(ready.taskKey)}
-                    className="mt-2 inline-flex min-h-12 items-center self-start rounded-[10px] bg-harbor-navy px-7 text-[17px] font-bold text-white hover:bg-harbor-deep"
-                  >
-                    {NEW_JOB_TRACK.start[lang]}
-                  </Link>
-                )}
-              </div>
-              <ol className="m-0 flex min-w-0 flex-[1_1_320px] list-none flex-col gap-4 bg-harbor-sand-panel px-7 py-8 sm:px-9">
-                {NEW_JOB_TRACK.steps.map((step, i) => (
-                  <li key={step.label.en} className="flex items-center gap-3.5 text-[17px]">
-                    <span
-                      className={`flex size-[30px] shrink-0 items-center justify-center rounded-full border-2 text-sm font-extrabold ${step.taskKey ? "border-harbor-navy text-harbor-navy" : "border-dashed border-harbor-muted-3 text-harbor-muted"}`}
-                      aria-hidden
-                    >
-                      {i + 1}
-                    </span>
-                    {step.taskKey ? (
-                      <Link href={lessonHref(step.taskKey)} className="font-bold text-harbor-ink underline-offset-4 hover:underline">
-                        {step.label[lang]}
-                      </Link>
-                    ) : (
-                      <span className="flex flex-col leading-snug">
-                        <span>{step.label[lang]}</span>
-                        <span className="text-sm text-harbor-muted">{NEW_JOB_TRACK.soon[lang]}</span>
-                      </span>
-                    )}
-                  </li>
-                ))}
-              </ol>
-            </section>
+            <NewJobTrackCard
+              eyebrow={NEW_JOB_TRACK.eyebrow[lang]}
+              title={NEW_JOB_TRACK.title[lang]}
+              summary={NEW_JOB_TRACK.summary[lang]}
+              soon={NEW_JOB_TRACK.soon[lang]}
+              doneLabel={NEW_JOB_TRACK.done[lang]}
+              start={NEW_JOB_TRACK.start[lang]}
+              continueLabel={NEW_JOB_TRACK.continue[lang]}
+              again={NEW_JOB_TRACK.again[lang]}
+              steps={NEW_JOB_TRACK.steps.map((step) => ({
+                label: step.label[lang],
+                lessonKey: step.taskKey,
+                href: step.taskKey ? lessonHref(step.taskKey) : undefined,
+              }))}
+            />
           )}
 
           {teacher && view === "home" && (
@@ -364,6 +367,15 @@ export default async function LessonsPage({
           <footer className="flex flex-wrap items-center gap-3.5 border-t border-harbor-sand pt-5 text-[16px] leading-normal text-harbor-muted-2">
             <Anchor size={22} className="shrink-0 text-[#8a7b5c]" aria-hidden />
             <span className="flex-[1_1_260px]">{LIBRARY_COPY.footer[lang]}</span>
+            {learner && learner.role !== "teacher" && (
+              <form action="/start/choose" method="post">
+                <input type="hidden" name="to" value="story" />
+                <input type="hidden" name="lang" value={lang} />
+                <button type="submit" className="flex min-h-11 cursor-pointer items-center bg-transparent p-0 font-bold text-[#1d4f91] hover:text-harbor-ink">
+                  {LIBRARY_COPY.toStory[lang]}
+                </button>
+              </form>
+            )}
             <Link
               href={libraryHref(lang, skill, queryText, !teacher, pathway?.key)}
               className="flex min-h-11 items-center font-bold text-[#1d4f91] hover:text-harbor-ink"
