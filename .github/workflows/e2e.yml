@@ -91,22 +91,16 @@ jobs:
           # < /dev/null so a prompt closes the stream and exits instead of
           # waiting on a TTY that will never arrive.
           npx drizzle-kit push --force < /dev/null || echo "::warning::drizzle-kit push did not succeed; falling back to the SQL migrations"
-          # Additive migrations, applied whatever push did. Each is written
-          # CREATE TABLE IF NOT EXISTS, so re-running one is a no-op.
-          for file in src/lib/db/migrations/*.sql; do
-            echo "applying $file"
-            DATABASE_URL="$DATABASE_URL" node --input-type=module -e '
-              import { neon } from "@neondatabase/serverless";
-              import { readFileSync } from "node:fs";
-              await neon(process.env.DATABASE_URL).query(readFileSync(process.argv[1], "utf8"));
-            ' "$file"
-          done
+          # Additive migrations, applied whatever push did, by the same script
+          # production builds use (it runs a multi-statement file as one
+          # transaction; a raw .query() rejects more than one command).
+          npm run db:migrate
           node --input-type=module -e '
             import { neon } from "@neondatabase/serverless";
             const sql = neon(process.env.DATABASE_URL);
             const rows = await sql`select tablename from pg_tables where schemaname = current_schema()`;
             const have = new Set(rows.map((r) => r.tablename));
-            const need = ["learners", "task_completions", "badges", "submissions", "skill_rungs", "opening_replies", "practice_attempts"];
+            const need = ["learners", "task_completions", "badges", "submissions", "skill_rungs", "opening_replies", "practice_attempts", "lesson_save_events", "login_attempts", "sessions"];
             const missing = need.filter((t) => !have.has(t));
             if (missing.length) {
               console.error(`::error::Schema push left these tables missing: ${missing.join(", ")}`);
