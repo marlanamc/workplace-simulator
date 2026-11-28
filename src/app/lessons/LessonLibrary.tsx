@@ -150,9 +150,9 @@ export default async function LessonsPage({
                   {LIBRARY_COPY.back[lang]}
                 </Link>
               )}
-              <div className="ml-auto flex shrink-0 flex-wrap items-center gap-2.5">
+              <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2.5">
                 {learner ? (
-                  <form action={signOutOfLessons.bind(null, lang)} className="flex items-center gap-3" data-testid="lessons-account">
+                  <form action={signOutOfLessons.bind(null, lang)} className="flex min-w-0 flex-wrap items-center gap-3" data-testid="lessons-account">
                     <span className="text-[16px] text-harbor-header-muted">{fill(LIBRARY_COPY.signedInAs[lang], { name: learner.displayName })}</span>
                     <button
                       type="submit"
