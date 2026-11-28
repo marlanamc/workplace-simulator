@@ -1,16 +1,7 @@
 import { pathwayByKey } from "./pathways";
-import type { Lang, Localized } from "@/lib/task-types";
+import type { Lang } from "@/lib/task-types";
 import { LESSONS, type LessonEntry } from "./catalog";
 import { isSkillTag, SKILL_LABELS, type SkillTag } from "./skills";
-
-/** One-tap searches under the search bar. Each searches for its own label. */
-export const QUICK_SEARCHES: Localized[] = [
-  { en: "Email", es: "Correo" },
-  { en: "Password", es: "Contraseña" },
-  { en: "Spreadsheet", es: "Hoja de cálculo" },
-  { en: "Job", es: "Empleo" },
-  { en: "W-4", es: "W-4" },
-];
 
 /** Accents, case, and hyphens ignored: "W4", "w-4" and "W-4" are one word. */
 export const normalizeSearch = (value: string) =>
@@ -136,8 +127,7 @@ export function libraryHref(lang: Lang, skill: SkillTag | null = null, query = "
   if (cleanSearch(query)) params.set("q", cleanSearch(query));
   if (teacher) params.set("teacher", "1");
   if (!skill && !cleanSearch(query) && pathwayByKey(pathway)) params.set("pathway", pathway!);
-  const base = !skill && !cleanSearch(query) && !teacher && !pathwayByKey(pathway) ? "/lessons/reference" : "/lessons";
-  return `${base}${params.size ? `?${params}` : ""}`;
+  return `/lessons${params.size ? `?${params}` : ""}`;
 }
 
 /** Only library routes and supported filters may survive a return link. */
@@ -145,7 +135,7 @@ export function libraryReturn(raw?: string | null, lang?: Lang) {
   try {
     if (!raw?.startsWith("/lessons")) return libraryHref(lang ?? "en");
     const url = new URL(raw, "https://library.invalid");
-    if (url.origin !== "https://library.invalid" || !["/lessons", "/lessons/reference"].includes(url.pathname)) return libraryHref(lang ?? "en");
+    if (url.origin !== "https://library.invalid" || url.pathname !== "/lessons") return libraryHref(lang ?? "en");
     const skill = url.searchParams.get("skill");
     return libraryHref(
       lang ?? (url.searchParams.get("lang") === "es" ? "es" : "en"),

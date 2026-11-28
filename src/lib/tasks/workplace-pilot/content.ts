@@ -10,7 +10,7 @@ export const COPY = {
   direct: l('Go to the supply order', 'Ir al pedido de suministros'),
   keyboard: l('Getting comfortable with a computer', 'Familiarízate con la computadora'),
   keyboardIntro: l('Capitals, spaces, correcting text, and starting a new line.', 'Mayúsculas, espacios, correcciones y cómo empezar una línea nueva.'),
-  reference: l('Earlier lessons · Reference library', 'Lecciones anteriores · Biblioteca de referencia'),
+  reference: l('All lessons', 'Todas las lecciones'),
   privacy: l('Work stays on this page only. Refreshing or leaving clears it. Print or download your work before leaving. Use a first name or leave it blank.', 'El trabajo solo permanece en esta página. Se borra al actualizar o salir. Imprime o descarga tu trabajo antes de salir. Usa un nombre de pila o déjalo en blanco.'),
   name: l('First name (optional)', 'Nombre de pila (opcional)'),
   next: l('Your next step', 'Tu siguiente paso'),

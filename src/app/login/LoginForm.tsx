@@ -72,7 +72,7 @@ const COPY: Record<
     battery: "Battery is charged",
     switchLabel: "Español",
     removeUser: "Remove {name}",
-    lessons: "Practice a lesson, no sign-in needed",
+    lessons: "Go to lessons",
     errors: {
       name: "Enter your first name.",
       pin: "Your PIN is 4 numbers.",
@@ -102,7 +102,7 @@ const COPY: Record<
     battery: "La batería está cargada",
     switchLabel: "English",
     removeUser: "Quitar a {name}",
-    lessons: "Practicar una lección, sin iniciar sesión",
+    lessons: "Ir a las lecciones",
     errors: {
       name: "Escribe tu nombre.",
       pin: "Tu PIN son 4 números.",

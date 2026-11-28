@@ -62,7 +62,7 @@ export function TopicProgress({
   lessonKeys: string[];
   solid: string;
   deep?: string;
-  size: "tile" | "hero";
+  size: "tile" | "hero" | "row";
 }) {
   const done = useLibraryDone();
   const n = lessonKeys.length;
@@ -72,6 +72,12 @@ export function TopicProgress({
     : n === 1
       ? LIBRARY_COPY.oneLesson[lang]
       : fill(LIBRARY_COPY.lessons[lang], { n });
+  if (size === "row")
+    return (
+      <span className="text-[15px] font-bold text-harbor-muted" style={{ color: d ? solid : undefined }}>
+        {text}
+      </span>
+    );
   const bar = (
     <span
       className={`block overflow-hidden rounded-md bg-white ${size === "tile" ? "h-2.5 w-full" : "h-3 w-full max-w-60 flex-[0_1_240px]"}`}

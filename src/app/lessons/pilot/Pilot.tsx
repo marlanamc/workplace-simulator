@@ -108,7 +108,7 @@ function Workspace({ initialLang, restart }: { initialLang: Lang; restart: (lang
       <p className={styles.eyebrow}>{t(COPY.pace)}</p><h1>{t(COPY.title)}</h1><p className={styles.intro}>{t(COPY.intro)}</p>
       <label className={styles.name}>{t(COPY.name)}<input autoComplete="off" maxLength={60} value={name} onChange={e => setName(e.target.value)} /></label>
       <section className={styles.start}><h2>{t(COPY.keyboard)}</h2><p>{t(COPY.keyboardIntro)}</p><div className={styles.actions}><button className={styles.primary} onClick={() => go('keyboard')}>{t(COPY.start)} <span aria-hidden>→</span></button><button onClick={() => go('inventory')}>{t(COPY.direct)}</button></div></section>
-      <p className={styles.privacy}>{t(COPY.privacy)}</p><Link href={`/lessons/reference?lang=${lang}`}>{t(COPY.reference)}</Link>
+      <p className={styles.privacy}>{t(COPY.privacy)}</p><Link href={`/lessons?lang=${lang}`}>{t(COPY.reference)}</Link>
     </div> : <Desktop practice={{
       lang, card, activeTab: activeApp, onTab: (key) => { if (key === 'mail' && stage === 'review') { go('email'); setReviewed(false); } setActiveApp(key); }, printContent: stage === 'complete' ? record : undefined,
       tabs: stage === 'keyboard' ? [{ key: 'notes', label: COPY.notes, address: 'notes.practice / notepad', content: notes }] : [

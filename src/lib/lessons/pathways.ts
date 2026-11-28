@@ -24,27 +24,13 @@ export const LESSON_PATHWAYS: LessonPathway[] = [
   },
   {
     key: "job-application",
-    title: { en: "Get a job", es: "Conseguir empleo" },
+    title: { en: "Getting hired", es: "Conseguir empleo" },
     summary: { en: "Practice reading a job posting, filling out an application, and drafting a résumé with fictional information.", es: "Practica leer un anuncio de empleo, llenar una solicitud y preparar un currículum con datos ficticios." },
     taskKeys: ["job-posting", "job-application", "resume-build"],
   },
 ];
 
-/** One or two words per lesson, shown on its puzzle piece in a goal's tower. */
-export const PIECE_LABELS: Partial<Record<TaskKey, Localized>> = {
-  "account-recovery": { en: "Sign in", es: "Entrar" },
-  "mail-reply": { en: "Reply", es: "Responder" },
-  "mail-attach": { en: "Attach", es: "Adjuntar" },
-  coursework: { en: "Turn in", es: "Entregar" },
-  schedule: { en: "Schedule", es: "Horario" },
-  calendar: { en: "Meeting", es: "Reunión" },
-  "job-posting": { en: "Job ad", es: "Anuncio" },
-  "job-application": { en: "Apply", es: "Solicitud" },
-  "resume-build": { en: "Résumé", es: "Currículum" },
-};
-
 export const pathwayByKey = (key?: string | null) => LESSON_PATHWAYS.find(p => p.key === key);
 export const PATHWAY_COPY = {
-  heading: { en: "Pick a goal", es: "Elige una meta" },
   order: { en: "Follow this suggested order, or choose any lesson. You can stop and come back.", es: "Sigue este orden sugerido o elige cualquier lección. Puedes parar y volver después." },
 };

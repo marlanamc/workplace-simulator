@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { LESSONS } from "@/lib/lessons/catalog";
-import { LESSON_PATHWAYS, PIECE_LABELS } from "@/lib/lessons/pathways";
-import { libraryHref, libraryReturn, QUICK_SEARCHES, searchLessons } from "@/lib/lessons/library";
+import { LESSON_PATHWAYS } from "@/lib/lessons/pathways";
+import { NEW_JOB_TRACK, firstReadyStep } from "@/lib/lessons/new-job-track";
+import { libraryHref, libraryReturn, searchLessons } from "@/lib/lessons/library";
 import { SKILL_LOOK, SKILL_TAGS } from "@/lib/lessons/skills";
 import { safeReturn } from "@/lib/lessons/return";
 
@@ -35,12 +36,6 @@ describe("lesson discovery", () => {
     expect(keys("pasword")).toContain("account-recovery");
     expect(keys("calender")).toContain("calendar");
   });
-  it("every quick search finds a lesson in both languages", () => {
-    for (const s of QUICK_SEARCHES) {
-      expect(searchLessons(null, s.en).length, s.en).toBeGreaterThan(0);
-      expect(searchLessons(null, s.es).length, s.es).toBeGreaterThan(0);
-    }
-  });
   it("every skill has a topic look", () => {
     for (const tag of SKILL_TAGS) expect(SKILL_LOOK[tag].colors.solid).toMatch(/^#[0-9a-f]{6}$/);
   });
@@ -51,7 +46,7 @@ describe("library return navigation", () => {
     const href = libraryHref("es", null, "", true, "classwork");
     expect(href).toBe("/lessons?lang=es&teacher=1&pathway=classwork");
     expect(libraryReturn(href, "en")).toBe("/lessons?teacher=1&pathway=classwork");
-    expect(libraryReturn("/lessons?pathway=invalid")).toBe("/lessons/reference");
+    expect(libraryReturn("/lessons?pathway=invalid")).toBe("/lessons");
     expect(libraryHref("en", "email", "", false, "classwork")).toBe("/lessons?skill=email");
     expect(libraryHref("en", null, "email", false, "classwork")).toBe("/lessons?q=email");
     const returned = new URL(safeReturn("/lessons/mail-reply?returnTo=" + encodeURIComponent(href)), "https://test.invalid");
@@ -67,22 +62,25 @@ describe("library return navigation", () => {
       for (const lang of ["en", "es"] as const) {
         expect(pathway.title[lang].length).toBeGreaterThan(0);
         expect(pathway.summary[lang].length).toBeGreaterThan(0);
-        // Each lesson is one short puzzle piece in the goal's tower.
-        for (const key of pathway.taskKeys) {
-          expect(PIECE_LABELS[key]?.[lang]).toBeTruthy();
-          expect(PIECE_LABELS[key]![lang].length).toBeLessThanOrEqual(12);
-        }
       }
+    }
+  });
+  it("the featured new-job track is bilingual and only links to real lessons", () => {
+    expect(firstReadyStep()?.taskKey).toBeTruthy();
+    for (const step of NEW_JOB_TRACK.steps) {
+      expect(step.label.en.length).toBeGreaterThan(0);
+      expect(step.label.es.length).toBeGreaterThan(0);
+      if (step.taskKey) expect(LESSONS.some(l => l.taskKey === step.taskKey), step.taskKey).toBe(true);
     }
   });
   it("preserves filters while using the current language", () => {
     expect(libraryReturn("/lessons?skill=forms&q=W-4&lang=en", "es")).toBe("/lessons?lang=es&skill=forms&q=W-4");
-    expect(libraryReturn(null, "es")).toBe("/lessons/reference?lang=es");
-    expect(libraryHref("en", null, "   ")).toBe("/lessons/reference");
+    expect(libraryReturn(null, "es")).toBe("/lessons?lang=es");
+    expect(libraryHref("en", null, "   ")).toBe("/lessons");
     expect(libraryReturn("/lessons?skill=forms&teacher=1", "en")).toBe("/lessons?skill=forms&teacher=1");
   });
   it("rejects external, non-library and invalid filter destinations", () => {
-    for (const raw of ["https://evil.test/lessons", "//evil.test/lessons", "/lessons/../teacher", "/lessons/w4-form"]) expect(libraryReturn(raw)).toBe("/lessons/reference");
+    for (const raw of ["https://evil.test/lessons", "//evil.test/lessons", "/lessons/../teacher", "/lessons/w4-form"]) expect(libraryReturn(raw)).toBe("/lessons");
     expect(libraryReturn("/lessons?skill=invalid&preview=1&returnTo=https://evil.test&q=tax")).toBe("/lessons?q=tax");
   });
   it("carries safe context through sign-in without nested return parameters", () => {
