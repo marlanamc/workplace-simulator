@@ -96,10 +96,11 @@ const searchText = (lesson: LessonEntry) =>
 /**
  * Lessons that match any word of the search, in either language, accents and
  * case ignored. More matching words rank first; ties keep the game's order.
- * An empty search returns every lesson in the skill.
+ * An empty search returns every lesson in the skill. `pool` limits the
+ * search to the lessons this view shows.
  */
-export function searchLessons(skill: SkillTag | null, query: string): LessonEntry[] {
-  const inSkill = skill ? LESSONS.filter((l) => l.skills.includes(skill)) : LESSONS;
+export function searchLessons(skill: SkillTag | null, query: string, pool: readonly LessonEntry[] = LESSONS): LessonEntry[] {
+  const inSkill = skill ? pool.filter((l) => l.skills.includes(skill)) : [...pool];
   const all = normalizeSearch(cleanSearch(query)).split(/\s+/).filter(Boolean);
   if (all.length === 0) return inSkill;
   const words = all.some((w) => !STOP_WORDS.has(w)) ? all.filter((w) => !STOP_WORDS.has(w)) : all;
