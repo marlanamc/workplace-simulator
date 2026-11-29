@@ -866,7 +866,7 @@ export const TASKS: Record<TaskKey, TaskDescriptor> = {
       skills: ["email"],
       minutes: 8,
       scene: {
-        you: { en: "You are a shift lead at Harborside Cafe. A shift lead runs a shift and helps the manager.", es: "Eres Shift Lead en Harborside Cafe. Un Shift Lead dirige un turno y ayuda a la gerente." },
+        you: { en: "You work at Harborside Cafe. You check your work email at the start of your shift.", es: "Trabajas en Harborside Cafe. Revisas tu correo del trabajo al empezar tu turno." },
         people: [
           {
             name: "Renata Silva",
@@ -875,8 +875,8 @@ export const TASKS: Record<TaskKey, TaskDescriptor> = {
           },
         ],
         need: {
-          en: "Four emails are in your inbox. One is not really from Harborside: it asks you to verify your account right now and reply with your password. Find it and report it.",
-          es: "Hay cuatro correos en tu bandeja de entrada. Uno no es realmente de Harborside: te pide verificar tu cuenta ahora mismo y responder con tu contraseña. Encuéntralo y repórtalo.",
+          en: "Four emails are in your inbox. One of them is not really from Harborside. Open the emails, find the fake one, and report it.",
+          es: "Hay cuatro correos en tu bandeja de entrada. Uno de ellos no es realmente de Harborside. Abre los correos, encuentra el falso y repórtalo.",
         },
       },
       reference: [

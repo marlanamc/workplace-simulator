@@ -9,6 +9,7 @@ import { TIP_ROWS, entryMatches, wrongEntryHint } from "@/lib/tasks/spreadsheet/
 import { codeMatches } from "@/lib/tasks/account-recovery/content";
 import { firstMismatch, sameDate } from "@/lib/tasks/onboarding-paperwork/content";
 import { EMAILS } from "@/lib/tasks/phishing-check/content";
+import { TASKS } from "@/lib/tasks/registry";
 
 /**
  * The rename step is the heaviest typing ask in the app — these pin down
@@ -208,5 +209,17 @@ describe("Phishing check inbox", () => {
     for (const e of EMAILS) {
       expect(Boolean(e.hasVerifyLink)).toBe(e.isTarget);
     }
+  });
+
+  // Reporting the top message without reading should not pass.
+  it("the fake message is not the first one in the inbox", () => {
+    expect(EMAILS[0].isTarget).toBe(false);
+  });
+
+  // The lesson intro describes the job, not the fake email's tricks.
+  it("the lesson intro does not describe the fake email or cast the learner as a supervisor", () => {
+    const scene = TASKS["phishing-check"].lesson!.scene!;
+    const text = [scene.you.en, scene.you.es, scene.need.en, scene.need.es].join(" ");
+    expect(text).not.toMatch(/password|contraseña|verify|verificar|Shift Lead|shift lead/i);
   });
 });
