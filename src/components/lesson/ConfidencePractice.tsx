@@ -8,6 +8,7 @@ import { useJobCard } from '@/lib/job-card-context';
 import { isConfidenceKey, l } from '@/lib/lessons/confidence';
 import { practiceScenario } from '@/lib/tasks/confidence/classroom';
 import { assessPractice } from '@/lib/tasks/confidence/content';
+import { OPENING_MESSAGES, REPLY_COURTESY_TIP, replyCourtesyTip } from '@/lib/tasks/mail/opening';
 import RightNowBar from '@/components/task/RightNowBar';
 import HelpDrawer from '@/components/task/HelpDrawer';
 import ShowMeHighlight from '@/components/task/ShowMeHighlight';
@@ -50,6 +51,8 @@ function Practice(){
   const [help,setHelp]=useState(false);
   const [draftActive,setDraftActive]=useState(false);
   const [newMessage,setNewMessage]=useState(false);
+  // The greeting-and-name tip is shown once per lesson, and never blocks.
+  const [courtesyShown,setCourtesyShown]=useState(false);
   const [addMenu,setAddMenu]=useState(false);
   const [picker,setPicker]=useState(false);
   const [preview,setPreview]=useState<string|null>(null);
@@ -75,11 +78,12 @@ function Practice(){
   const fileGrants=grants[values.file]??{};
   const set=(name:string,value:string)=>{showMe.clear();clearCorrection();setValues(v=>({...v,[name]:value}));};
   const begin=()=>{showMe.clear();clearCorrection();setReceipt(null);setDraftActive(true);setView('edit');};
-  const action=(data=values)=>{showMe.clear();clearCorrection();setReceipt({...data});setDraftActive(false);setView('sent');if(mail||sheet)setSent(old=>[...old,{...data,subject:data.subject??s.title[lang]}]);};
+  const action=(data=values)=>{showMe.clear();clearCorrection();setReceipt({...data});setDraftActive(false);setView('sent');if(mail||sheet)setSent(old=>[...old,{...data,subject:data.subject??(mail&&!newMessage?`Re: ${s.title[lang]}`:s.title[lang])}]);};
   const check=()=>{
     if(!receipt)return;
     const problem=assessPractice(key,scenario,s,receipt,message);
     if(problem){correct(`${t('Practice feedback: ','Comentario de práctica: ')}${problem[lang]}`);return;}
+    if(key==='mail-reply'&&scenario==='classroom'&&!courtesyShown&&replyCourtesyTip(receipt.body??'')){setCourtesyShown(true);correct(REPLY_COURTESY_TIP[lang]);return;}
     clearCorrection();
     if(key==='mail-reply'&&scenario==='classroom'&&message<2){
       const next=practiceScenario(key,scenario,message+1);setMessage(message+1);setNewMessage(false);setValues({recipient:next.recipient??''});setReceipt(null);setView('home');return;
@@ -87,7 +91,7 @@ function Practice(){
     markComplete(key);
   };
   const status=coursework?t('Turned in','Entregado'):files?t('Sharing updated','Acceso actualizado'):calendar?t('Proposal sent · awaiting organizer','Propuesta enviada · pendiente de aceptación'):schedule?t('Request sent · awaiting approval','Solicitud enviada · pendiente de aprobación'):t('Sent','Enviado');
-  const instruction=receipt?l('Inspect the result in the app. Use Check my work for practice feedback. You can correct mistakes in the app.','Revisa el resultado en la aplicación. Usa Revisar mi trabajo para recibir comentarios de práctica. Puedes corregir errores en la aplicación.') : s.guidance;
+  const instruction=receipt?(mail?l('Read the email you sent. Then click Check my work.','Lee el correo que enviaste. Después haz clic en Revisar mi trabajo.'):l('Look at the result. Then click Check my work.','Mira el resultado. Después haz clic en Revisar mi trabajo.')) : s.guidance;
   const field=(name:string,label:string,type='text')=><label className="block">{label}<input aria-label={label} className={input} type={type} required={name!=='recipient'||!files} value={values[name]??''} onChange={e=>set(name,e.target.value)} /></label>;
   const source=<section aria-label={t('Source material','Documentos')} className="space-y-3">{s.sources.map((src,i)=><article key={i} className="rounded-lg border border-[#dadce0] bg-[#f8fafd] p-4"><h3 className="font-semibold">{src.title[lang]}</h3><p className="mt-2 whitespace-pre-line">{src.text[lang]}</p></article>)}</section>;
   const closePicker=()=>{setPicker(false);requestAnimationFrame(()=>opener.current?.focus());};
@@ -97,7 +101,7 @@ function Practice(){
     <h2 className="text-lg font-medium">{mail&&!newMessage?t('Reply','Responder'):t('New message','Mensaje nuevo')}</h2>
     {mail?<label className="flex min-h-11 items-center gap-3 border-b border-[#dadce0] text-[#5f6368]"><span>{t('To','Para')}</span><input aria-label={t('To','Para')} type="email" required className="min-h-11 min-w-0 flex-1 bg-transparent text-[#202124] outline-[#0b57d0]" value={values.recipient??''} onChange={e=>set('recipient',e.target.value)} /></label>:field('recipient',t('To','Para'),'email')}
     {mail&&newMessage?field('subject',t('Subject','Asunto')):<p>{t('Subject','Asunto')}: {mail?'Re: ':''}{s.title[lang]}</p>}
-    <label className="block"><span className={mail?"sr-only":undefined}>{t('Message','Mensaje')}</span><textarea aria-label={t('Message','Mensaje')} className={mail?"block min-h-40 w-full resize-y bg-white py-3 text-[15px] leading-relaxed outline-[#0b57d0]":`${input} min-h-32`} value={values.body??''} onChange={e=>set('body',e.target.value)} /></label>
+    <label className="block"><span className={mail?"sr-only":undefined}>{t('Message','Mensaje')}</span><textarea autoFocus={mail&&!newMessage} aria-label={t('Message','Mensaje')} className={mail?"block min-h-40 w-full resize-y bg-white py-3 text-[15px] leading-relaxed outline-[#0b57d0]":`${input} min-h-32`} value={values.body??''} onChange={e=>set('body',e.target.value)} /></label>
     {s.files&&<>{attach}{chip}</>}
     <div className="flex flex-wrap gap-3"><button type="submit" className={mail?"min-h-11 rounded-full bg-[#0b57d0] px-7 py-2 font-medium text-white hover:bg-[#0842a0]":primary}>{t('Send','Enviar')}</button>{sheet&&<button type="button" className={button} onClick={()=>{showMe.clear();setView('read');}}>{t('Back to sheet','Volver a la hoja')}</button>}</div>
   </form>;
@@ -120,7 +124,7 @@ function Practice(){
       showMeActive={showMe.targetId===showMeId}
       onHelp={()=>setHelp(true)} onShowMe={()=>showMe.toggleFor(showMeId)}
       {...(receipt?{primaryLabel:t('Check my work','Revisar mi trabajo'),onPrimary:check}:{})} />}
-    {mail ? <LessonMail key={message} scenario={s} view={view} onView={next=>{showMe.clear();setView(next);}} onReply={()=>{setNewMessage(false);begin();}} onResume={begin} newMessage={newMessage} onCompose={()=>{if(!draftActive){setNewMessage(true);setValues(v=>({...v,recipient:"",subject:"",body:"",file:""}));}begin();}} compose={compose} sources={source} sent={sentPane} sentCount={sent.length} hasDraft={draftActive&&Boolean(values.body||values.file)} /> : sheet ? <LessonSheet scenario={s} lang={lang} values={values} onChange={set} onEmail={begin} overlay={view==='edit'?compose:view==='sent'?sentPane:undefined}/> : schedule ? <LessonPortal scenario={s} lang={lang} onRequest={begin}>{shiftPane}</LessonPortal> : coursework ? <LessonClassroom scenario={s} lang={lang}>{courseworkPane}</LessonClassroom> : <>
+    {mail ? <LessonMail key={message} scenario={s} view={view} onView={next=>{showMe.clear();setView(next);}} onReply={()=>{setNewMessage(false);begin();}} onResume={begin} newMessage={newMessage} onCompose={()=>{if(!draftActive){setNewMessage(true);setValues(v=>({...v,recipient:"",subject:"",body:"",file:""}));}begin();}} compose={compose} sources={source} sent={sentPane} sentCount={sent.length} requestTime={key==='mail-reply'&&scenario==='classroom'?OPENING_MESSAGES[message].time:undefined} answered={key==='mail-reply'&&scenario==='classroom'?OPENING_MESSAGES.slice(0,message).reverse().map(m=>({key:m.id,from:m.sender.name,initials:m.sender.initials,color:m.sender.color,time:m.time,subject:m.subject,body:m.body})):[]} hasDraft={draftActive&&Boolean(values.body||values.file)} /> : sheet ? <LessonSheet scenario={s} lang={lang} values={values} onChange={set} onEmail={begin} overlay={view==='edit'?compose:view==='sent'?sentPane:undefined}/> : schedule ? <LessonPortal scenario={s} lang={lang} onRequest={begin}>{shiftPane}</LessonPortal> : coursework ? <LessonClassroom scenario={s} lang={lang}>{courseworkPane}</LessonClassroom> : <>
     <header className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 border-b bg-white px-5 py-3">
       <h1 className="text-xl font-medium">{sheet?'Sheets':files?'Drive':coursework?'Classroom':calendar?t('Calendar','Calendario'):t('Schedule portal','Portal de horarios')}</h1>
       <span className="text-sm">{s.title[lang]}</span>
