@@ -710,9 +710,17 @@ export type SickCallVerdict = "ok" | "empty" | "no-absence" | "no-day";
  * work today", "I can not work", "No puedo ir hoy". Judged on meaning, not
  * word count or punctuation.
  */
+/**
+ * Other honest ways to call out: "too sick to work", "I will miss my shift",
+ * "I need the day off", "can someone cover my shift". Kept to this task, not
+ * the shared reader: in a shift-swap task, "cover my shift" is the request.
+ */
+const CALL_OUT =
+  /\b(too sick to (work|come|go)|(miss|missing|skip) (my |the |today'?s |this )?(shift|work)|(need|take|taking|want|request) (the |a )?(day|today) off|cover (my|the|today'?s) shift|cover for me|not (feeling )?well enough to (work|come)|(demasiado|muy) enferm[oa] para (trabajar|ir|venir)|faltar (a|al) (mi )?(turno|trabajo)|(cubrir|cubra|cubre|cubrirme) (mi turno|el turno)|necesito (el|un) dia libre|tomar el dia libre)\b/;
+
 export function sickCallVerdict(body: string): SickCallVerdict {
   if (!body.trim()) return "empty";
-  if (!saysCannotAttend(body)) return "no-absence";
+  if (!saysCannotAttend(body) && !CALL_OUT.test(normalizeReply(body))) return "no-absence";
   const t = normalizeReply(body);
   const today = /\b(today|tody|toady|todya|2day|tonight|this morning|hoy|oy|esta manana|esta noche)\b/.test(t);
   // Tomorrow is the wrong shift: "I can't come to work tomorrow" named "work"
