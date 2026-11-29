@@ -213,7 +213,8 @@ export const ACCOUNT_TYPE_OPTIONS: { key: string; label: Localized }[] = [
 /* ---------------- graders ---------------- */
 
 export function signatureMatches(signature: string, displayName: string): boolean {
-  const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, " ");
+  // Punctuation at either end ("Robin Avery.") is not part of the name.
+  const norm = (s: string) => s.trim().replace(/^[.,;:!]+|[.,;:!]+$/g, "").trim().toLowerCase().replace(/\s+/g, " ");
   return norm(signature).length > 0 && norm(signature) === norm(displayName);
 }
 
@@ -320,6 +321,29 @@ export function sameDate(typed: string, expected: string): boolean {
   return a !== null && a === parts(expected);
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+const usDate = (ms: number) => {
+  const d = new Date(ms);
+  return `${d.getMonth() + 1}/${d.getDate()}/${d.getFullYear()}`;
+};
+
+/**
+ * The date by a signature is the day you sign. Today passes (a day either
+ * way, for time zones and lessons that cross midnight), and so does the
+ * practice form date, for anyone who copies it from the facts.
+ */
+export function isSigningDate(typed: string, now: number): boolean {
+  if (sameDate(typed, PRACTICE_PROFILE.date)) return true;
+  return [now - DAY_MS, now, now + DAY_MS].some((ms) => sameDate(typed, usDate(ms)));
+}
+
+/** Today written day first (29/11/2026), the usual mix-up for learners from outside the U.S. */
+export function isDayFirstToday(typed: string, now: number): boolean {
+  const m = typed.trim().match(/^(\d{1,2})\s*[/.-]\s*(\d{1,2})\s*[/.-]\s*(\d{2}|\d{4})$/);
+  if (!m || m[1] === m[2]) return false;
+  return isSigningDate(`${m[2]}/${m[1]}/${m[3]}`, now) && !isSigningDate(typed, now);
+}
+
 /** Step 3 is a dollar amount on the 2026 W-4, not a dependent count.
  * Keep the legacy field key for saved practice data. */
 export function readW4CreditAmount(value: string): number | null {
@@ -357,9 +381,14 @@ export const W4_FIELD_HINT: Partial<Record<PracticeKey, Localized>> = {
     es: "Revisa el Paso 3. Robin no tiene dependientes ni otros créditos, así que el monto es $0.",
   },
   date: {
-    en: "Check the Date box. Write the form date from Robin's facts: 10/01/2026 (month/day/year: October 1).",
-    es: "Revisa la casilla Fecha. Escribe la fecha del formulario de los datos de Robin: 10/01/2026 (mes/día/año: 1 de octubre).",
+    en: "Check the Date box. Write today's date, month first: month/day/year.",
+    es: "Revisa la casilla Fecha. Escribe la fecha de hoy, con el mes primero: mes/día/año.",
   },
+};
+
+export const W4_DATE_DAY_FIRST: Localized = {
+  en: "Check the Date box. In the U.S., the month comes first: month/day/year. Switch the first two numbers.",
+  es: "Revisa la casilla Fecha. En EE. UU. el mes va primero: mes/día/año. Cambia de lugar los dos primeros números.",
 };
 
 /**
@@ -395,8 +424,8 @@ export const W4_EMPTY_HINT: Record<W4Field, Localized> = {
     es: "Paso 5: la casilla Firma está vacía. Escribe ahí el nombre completo de Robin.",
   },
   date: {
-    en: "Step 5: the Date box is empty. Type the form date from Robin's facts.",
-    es: "Paso 5: la casilla Fecha está vacía. Escribe la fecha del formulario de los datos de Robin.",
+    en: "Step 5: the Date box is empty. Type today's date, month first: month/day/year.",
+    es: "Paso 5: la casilla Fecha está vacía. Escribe la fecha de hoy, con el mes primero: mes/día/año.",
   },
 };
 
@@ -421,7 +450,7 @@ export interface W4Values {
  * The first problem on the W-4, top to bottom: an empty box before a wrong
  * one in the same step, and every message names its box.
  */
-export function w4Problem(v: W4Values): { field: W4Field; hint: Localized } | null {
+export function w4Problem(v: W4Values, now: number): { field: W4Field; hint: Localized } | null {
   if (!v.status) return { field: "status", hint: W4_EMPTY_HINT.status };
   if (v.status !== PRACTICE_PROFILE.status) return { field: "status", hint: W4_STATUS_WRONG[v.status] ?? W4_FIELD_HINT.status! };
   if (!v.dependents.trim()) return { field: "dependents", hint: W4_EMPTY_HINT.dependents };
@@ -430,13 +459,13 @@ export function w4Problem(v: W4Values): { field: W4Field; hint: Localized } | nu
   if (!v.signature.trim()) return { field: "signature", hint: W4_EMPTY_HINT.signature };
   if (!signatureMatches(v.signature, PRACTICE_PROFILE.name)) return { field: "signature", hint: W4_SIGNATURE_HINT };
   if (!v.date.trim()) return { field: "date", hint: W4_EMPTY_HINT.date };
-  if (!fieldMatches("date", v.date)) return { field: "date", hint: W4_FIELD_HINT.date! };
+  if (!isSigningDate(v.date, now)) return { field: "date", hint: isDayFirstToday(v.date, now) ? W4_DATE_DAY_FIRST : W4_FIELD_HINT.date! };
   return null;
 }
 
 /** Where the card is: it moves on only when a box is right, not just filled. */
-export function w4StepIndex(v: W4Values): number {
-  const problem = w4Problem(v);
+export function w4StepIndex(v: W4Values, now: number): number {
+  const problem = w4Problem(v, now);
   if (!problem) return 2;
   return problem.field === "status" ? 0 : problem.field === "dependents" ? 1 : 2;
 }
@@ -457,7 +486,7 @@ export const W4_STEPS: Localized[] = [
     es: "Escribe el total de créditos de Robin en el Paso 3. Esta casilla es un monto en dólares, no un número de personas.",
   },
   {
-    en: "Sign with Robin's full name. Write the form date. Then click Submit W-4.",
-    es: "Firma con el nombre completo de Robin. Escribe la fecha del formulario. Después haz clic en Enviar W-4.",
+    en: "Sign with Robin's full name. Write today's date. Then click Submit W-4.",
+    es: "Firma con el nombre completo de Robin. Escribe la fecha de hoy. Después haz clic en Enviar W-4.",
   },
 ];

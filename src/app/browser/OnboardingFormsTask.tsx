@@ -138,8 +138,10 @@ export default function OnboardingFormsTask() {
 
   // ---- W-4 ----
   const w4Values = { status: w4Status, dependents, signature, date };
-  const w4Step = w4StepIndex(w4Values);
-  const w4Now = w4Problem(w4Values);
+  // Today's date passes by the signature. Read the clock once per form, not every render.
+  const [openedAt] = useState(() => Date.now());
+  const w4Step = w4StepIndex(w4Values, openedAt);
+  const w4Now = w4Problem(w4Values, openedAt);
   // Which box the showing correction is about. Typing in a different box
   // makes it stale, and typing raises no pointer press to clear it.
   const [correctionField, setCorrectionField] = useState<W4Field | null>(null);
@@ -164,21 +166,25 @@ export default function OnboardingFormsTask() {
     }
   };
   const checkW4Field = (field: W4Field) => {
-    const problem = w4Problem(w4Values);
+    const problem = w4Problem(w4Values, openedAt);
     const value = field === "dependents" ? dependents : date;
     if (problem?.field === field && value.trim()) sayAbout(field, problem.hint[lang]);
   };
   // Empty boxes first, then the box that does not match Robin, each by name.
   const submitW4 = () => {
-    const problem = w4Problem(w4Values);
+    const problem = w4Problem(w4Values, openedAt);
     if (problem) return sayAbout(problem.field, problem.hint[lang]);
     markComplete("w4-form", "submit_w4");
   };
   const showMeId =
     w4Step === 0 ? "w4-status" : w4Step === 1 ? "w4-dependents" : w4Now?.field === "date" ? "w4-date" : w4Now ? "w4-sign" : "w4-submit";
 
-  // When a step is done, bring the next box into view: the dependents box
-  // and the signature start below the fold. DOM sync only, no state.
+  // When a step is done, bring the next box into view if it is off screen:
+  // the dependents box and the signature start below the fold on a small
+  // Chromebook. Never move focus, and never scroll while the learner is
+  // typing: a step finishes mid-word ("no" of "none"), and moving the page
+  // or the caret then sends the rest of the word into another box.
+  // DOM sync only, no state.
   const lastW4Step = useRef(w4Step);
   useEffect(() => {
     if (lastW4Step.current === w4Step) return;
@@ -187,8 +193,13 @@ export default function OnboardingFormsTask() {
     if (!forward || active !== "w4-form") return;
     const id = w4Step === 1 ? "w4-dependents" : "w4-sign";
     const el = document.querySelector<HTMLElement>(`[data-showme="${id}"]`);
-    el?.scrollIntoView({ block: "center", behavior: "smooth" });
-    el?.focus({ preventScroll: true });
+    if (!el) return;
+    const typing = document.activeElement instanceof HTMLInputElement && document.activeElement.type !== "radio";
+    if (typing) return;
+    const box = el.getBoundingClientRect();
+    const view = el.closest<HTMLElement>("[data-page-content]")?.getBoundingClientRect() ?? { top: 0, bottom: window.innerHeight };
+    if (box.top >= view.top && box.bottom <= view.bottom) return;
+    el.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }, [w4Step, active]);
 
   const submitI9 = () => {
