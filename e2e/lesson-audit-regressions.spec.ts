@@ -62,7 +62,9 @@ for (const lang of ["en", "es"] as const) {
       const check=page.locator('[data-job-card]').getByRole('button',{name:es?'Revisar mi trabajo':'Check my work',exact:true});
       await check.click();await expect(page.getByTestId('lesson-back')).toHaveCount(0);
       await propose.click();await expect(start).toHaveValue('10:00');await date.fill('2026-09-03');await send.click();await check.click();
-      await expect(page.getByTestId('lesson-back')).toBeVisible();
+      // Finished: the quick check is up, and Practice again is on the card.
+      await expect(page.getByTestId('comprehension-check')).toBeVisible();
+      await expect(page.getByTestId('lesson-practice-again')).toBeVisible();
       await page.getByTestId('lesson-practice-again').click();await propose.click();
       await expect(date).toHaveValue('');await expect(start).toHaveValue('');await expect(end).toHaveValue('');
     });

@@ -50,6 +50,8 @@ export default function LessonProgressProvider({
   const [openingReplies, setOpeningReplies] = useState<OpeningReply[]>([]);
   const [storyFlags, setStoryFlags] = useState<StoryFlags>(seed.storyFlags);
   const [progressEpoch, setProgressEpoch] = useState(0);
+  // Answered or skipped the quick check. Practice again brings it back.
+  const [checkDismissed, setCheckDismissed] = useState(false);
   const [lang, setLang] = useState<Lang>(initialLang);
   const [bigText, setBigText] = useState(false);
 
@@ -80,6 +82,7 @@ export default function LessonProgressProvider({
   // epoch remounts the Browser, so every task's own step state starts fresh
   // too, including tasks whose done screen is derived from completions.
   const restart = useCallback(() => {
+    setCheckDismissed(false);
     completedRef.current = seed.completedTaskKeys;
     setCompletedTaskKeys(seed.completedTaskKeys);
     setWriting(initialWriting);
@@ -162,6 +165,9 @@ export default function LessonProgressProvider({
     onLessonComplete?.(lesson.taskKey);
   }, [lesson.taskKey, onLessonComplete]);
 
+  const checkPending = Boolean(lesson.check?.length) && completedTaskKeys.includes(lesson.taskKey) && !checkDismissed;
+  const dismissCheck = useCallback(() => setCheckDismissed(true), []);
+
   const lessonValue = useMemo<LessonValue>(() => ({ ...lesson,
     ...(practiceRound !== null ? {
       scene: {
@@ -171,7 +177,7 @@ export default function LessonProgressProvider({
       },
       reference: [{ label: { en: "Current situation", es: "Situación actual" }, value: FOLLOWUP_ROUNDS[lesson.taskKey]![practiceRound].title }],
     } : {}),
-    practiceRound, completePracticeRound, onFinish: () => lesson.onFinish(lang), onRestart: restart }), [lesson, practiceRound, completePracticeRound, restart, lang]);
+    practiceRound, completePracticeRound, checkPending, dismissCheck, onFinish: () => lesson.onFinish(lang), onRestart: restart }), [lesson, practiceRound, completePracticeRound, checkPending, dismissCheck, restart, lang]);
 
   return (
     <ProgressContext.Provider value={value}>

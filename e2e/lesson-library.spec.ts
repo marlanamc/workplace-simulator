@@ -43,7 +43,8 @@ for (const lang of ["en", "es"] as const) {
     await page.getByRole("textbox", { name: /^(Date|Fecha)/ }).fill("10/01/2026");
     await page.getByRole("button", { name: /^(Submit W-4|Enviar W-4)$/ }).click();
     await page.getByRole("button", { name: lang === "en" ? "ES" : "EN", exact: true }).click();
-    await page.getByTestId("lesson-back").click();
+    // The quick check is up, so the way out is the card's "← Lessons" link.
+    await page.getByTestId("lesson-leave").click();
     await expect(page).toHaveURL(/\/lessons\?/);
     const returned = new URL(page.url());
     expect(returned.pathname).toBe("/lessons");
