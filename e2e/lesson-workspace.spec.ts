@@ -58,14 +58,15 @@ for (const lang of ["en", "es"] as const) {
       const reference = page.getByTestId("lesson-info-card");
       await expect(reference).toHaveCount(1);
       await expect(card.getByTestId("lesson-info-card")).toBeVisible();
-      await expect(reference).toContainText(lang === "en" ? "Other credits" : "Otros créditos");
+      // Your own form: the info card carries the sample details, never answers.
+      await expect(reference).toContainText("000-00-0000");
       await expect(page.getByRole("heading", { name: lang === "en" ? "Robin's facts" : "Datos de Robin" })).toHaveCount(0);
       const app = page.locator('[data-app-window="active"]');
       const a = (await app.boundingBox())!;
       const b = (await card.boundingBox())!;
       expect(a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height).toBe(false);
       if (viewport.width >= 800) expect(b.width).toBeLessThanOrEqual(320);
-      await reference.getByText("10/01/2026", { exact: lang === "en" }).scrollIntoViewIfNeeded();
+      await reference.getByText("000-00-0000").scrollIntoViewIfNeeded();
       await page.screenshot({ path: test.info().outputPath(`w4-${lang}-${viewport.width}.png`) });
     });
   }

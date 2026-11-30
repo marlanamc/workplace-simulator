@@ -1,5 +1,17 @@
 import { test, expect } from "@playwright/test";
 import { waitForInteractive } from "./interactive";
+import type { Page } from "@playwright/test";
+
+/** The W-4 lesson's own form: a name, the sample address, and today's date. */
+async function fillOwnW4(page: Page) {
+  const today = new Date();
+  await page.getByRole("textbox", { name: /^(Employee name|Nombre del empleado)/ }).fill("Ana Pérez");
+  await page.getByTestId("w4-use-sample-address").click();
+  await page.getByRole("radio", { name: /^(Single,|Soltero\/a,)/ }).check();
+  await page.getByRole("textbox", { name: /^(Total dependent and other credits|Total de créditos por dependientes)/ }).fill("0.00");
+  await page.getByRole("textbox", { name: /^(Signature|Firma)/ }).fill("Ana Pérez");
+  await page.getByRole("textbox", { name: /^(Date|Fecha)/ }).fill(`${today.getMonth() + 1}/${today.getDate()}/${today.getFullYear()}`);
+}
 
 for (const lang of ["en", "es"] as const) {
   test(`${lang}: search, preview and completion preserve library context`, async ({ page }) => {
@@ -27,20 +39,14 @@ for (const lang of ["en", "es"] as const) {
     await waitForInteractive(page);
     await page.getByTestId("lesson-intro-start").click();
     await page.getByRole("button", { name: /Hide the rest|Ocultar el resto/ }).click();
-    await page.getByRole("radio", { name: /^(Single,|Soltero\/a,)/ }).check();
-    await page.getByRole("textbox", { name: /^(Total dependent and other credits|Total de créditos por dependientes)/ }).fill("0.00");
-    await page.getByRole("textbox", { name: /^(Signature|Firma)/ }).fill("Robin Avery");
-    await page.getByRole("textbox", { name: /^(Date|Fecha)/ }).fill("10/01/2026");
+    await fillOwnW4(page);
     await page.getByRole("button", { name: /^(Submit W-4|Enviar W-4)$/ }).click();
     await page.getByTestId("lesson-practice-again").click();
     await expect(page.getByRole("textbox", { name: /^(Signature|Firma)/ })).toHaveValue("");
     expect(new URL(page.url()).searchParams.get("returnTo")).toContain("skill=forms");
     // Complete again, then switch language to verify the return uses live language.
     await page.getByRole("button", { name: /Hide the rest|Ocultar el resto/ }).click();
-    await page.getByRole("radio", { name: /^(Single,|Soltero\/a,)/ }).check();
-    await page.getByRole("textbox", { name: /^(Total dependent and other credits|Total de créditos por dependientes)/ }).fill("0.00");
-    await page.getByRole("textbox", { name: /^(Signature|Firma)/ }).fill("Robin Avery");
-    await page.getByRole("textbox", { name: /^(Date|Fecha)/ }).fill("10/01/2026");
+    await fillOwnW4(page);
     await page.getByRole("button", { name: /^(Submit W-4|Enviar W-4)$/ }).click();
     await page.getByRole("button", { name: lang === "en" ? "ES" : "EN", exact: true }).click();
     // The quick check is up, so the way out is the card's "← Lessons" link.

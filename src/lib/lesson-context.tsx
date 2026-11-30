@@ -36,6 +36,8 @@ export interface LessonValue {
   checkPending?: boolean;
   /** The learner answered or skipped the check. */
   dismissCheck?: () => void;
+  /** The optional practice-case run (`?case=practice`), with a made-up person's facts. */
+  practiceCase?: boolean;
   mode: LessonMode;
   /** Change support mid-task. The task keeps its place. */
   setMode: (mode: LessonMode) => void;

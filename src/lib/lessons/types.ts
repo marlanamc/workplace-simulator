@@ -95,4 +95,11 @@ export type LessonMeta = {
   takeaway?: Localized;
   /** 3-5 question comprehension check, shown once after the task completes. */
   check?: LessonCheckQuestion[];
+  /**
+   * An optional second run with a made-up person (`?case=practice`), for a
+   * lesson whose main run is the learner's own form. It brings its own
+   * scene, facts, takeaway and check, so the decision can be practiced from
+   * given facts.
+   */
+  practiceCase?: Pick<LessonMeta, "scene" | "reference" | "takeaway" | "check" | "persona">;
 };

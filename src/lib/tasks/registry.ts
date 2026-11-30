@@ -2506,88 +2506,138 @@ export const TASKS: Record<TaskKey, TaskDescriptor> = {
     lesson: {
       title: { en: "Fill out a W-4 tax form", es: "Llenar el formulario de impuestos W-4" },
       summary: {
-        en: "Fill out a practice W-4 for a fictional new hire, then sign it and write the date.",
-        es: "Llena un W-4 de práctica para una persona ficticia recién contratada, luego fírmalo y escribe la fecha.",
+        en: "Fill out a practice W-4 as yourself, with a sample Social Security number, then sign, date and print it.",
+        es: "Llena un W-4 de práctica con tus propios datos y un número de Seguro Social de ejemplo, y luego fírmalo, ponle la fecha e imprímelo.",
       },
       skills: ["forms"],
       minutes: 10,
-      persona: "Robin Avery",
       scene: {
-        you: {
-          en: "You are practicing a new-hire tax form. You fill it out for a pretend person, not for you.",
-          es: "Estás practicando un formulario de impuestos para empleados nuevos. Lo llenas para una persona inventada, no para ti.",
-        },
-        people: [
-          {
-            name: "Robin Avery",
-            role: { en: "A pretend new worker", es: "Una persona recién contratada (inventada)" },
-            who: { en: "Robin just got a job and needs to fill out a W-4 before the first paycheck.", es: "Robin acaba de conseguir trabajo y tiene que llenar un W-4 antes del primer pago." },
-          },
-        ],
-        need: {
-          en: "Fill out Robin's W-4. Read Robin's facts on your info card and choose what fits Robin. Then sign with Robin's name and write the date.",
-          es: "Llena el W-4 de Robin. Lee los datos de Robin en tu tarjeta de información y elige lo que corresponde a Robin. Después firma con el nombre de Robin y escribe la fecha.",
-        },
+        you: { en: "You got a new job. Before your first paycheck, you fill out a W-4 tax form. Here you fill it out for yourself, as practice.", es: "Conseguiste un trabajo nuevo. Antes de tu primer pago, llenas un formulario de impuestos W-4. Aquí lo llenas para ti, como práctica." },
+        people: [],
+        need: { en: "Fill out the W-4 with your own name. Use the sample Social Security number. Use your own address or the sample one. Then sign and write today's date.", es: "Llena el W-4 con tu propio nombre. Usa el número de Seguro Social de ejemplo. Usa tu propia dirección o la de ejemplo. Después firma y escribe la fecha de hoy." },
       },
-      // Facts about Robin, not the answers: the learner decides the filing
-      // status and credit amount from them.
+      // Sample details only. The Social Security number is always the
+      // sample one; the address is the learner's choice.
       reference: [
-        { label: { en: "Name", es: "Nombre" }, value: "Robin Avery" },
-        { label: { en: "Married", es: "Casado/a" }, value: { en: "No", es: "No" } },
-        { label: { en: "Children", es: "Hijos" }, value: { en: "None. Supports no one else.", es: "No tiene. No mantiene a nadie." } },
-        { label: { en: "Other credits", es: "Otros créditos" }, value: { en: "None", es: "Ninguno" } },
-        { label: { en: "Form date", es: "Fecha del formulario" }, value: { en: "10/01/2026", es: "10/01/2026 (1 de octubre)" } },
+        { label: { en: "Sample Social Security number", es: "Número de Seguro Social de ejemplo" }, value: "000-00-0000" },
+        { label: { en: "Sample address", es: "Dirección de ejemplo" }, value: "123 Practice Lane, Boston, MA 02118" },
+        { label: { en: "Remember", es: "Recuerda" }, value: { en: "Never type your real Social Security number in a practice lesson.", es: "Nunca escribas tu número de Seguro Social real en una lección de práctica." } },
       ],
-      takeaway: {
-        en: "On your own W-4 at a real job, you choose what is true for you. You can change it later.",
-        es: "En tu propio W-4 en un trabajo real, eliges lo que es verdad para ti. Lo puedes cambiar después.",
-      },
+      takeaway: { en: "On a real W-4, you choose what is true for you. If you are not sure, ask HR or a free tax help site (VITA). You can change your W-4 later.", es: "En un W-4 real, eliges lo que es verdad para ti. Si tienes dudas, pregunta en Recursos Humanos o en un sitio gratuito de ayuda con impuestos (VITA). Puedes cambiar tu W-4 después." },
       check: [
         {
-          question: {
-            en: "Robin is not married and has no children. Which filing status fits Robin?",
-            es: "Robin no está casado/a y no tiene hijos. ¿Qué estado civil le corresponde?",
-          },
+          question: { en: "Where does your Social Security number go on a W-4?", es: "¿Dónde va tu número de Seguro Social en un W-4?" },
           choices: [
-            { text: { en: "Single, or married filing separately", es: "Soltero/a, o casado/a declarando por separado" }, correct: true },
-            { text: { en: "Head of household", es: "Cabeza de familia" }, correct: false },
-            { text: { en: "Married filing jointly", es: "Casado/a declarando en conjunto" }, correct: false },
+            { text: { en: "In Step 1, with your name and address", es: "En el Paso 1, con tu nombre y dirección" }, correct: true },
+            { text: { en: "In Step 5, next to your signature", es: "En el Paso 5, junto a tu firma" }, correct: false },
+            { text: { en: "It does not go on a W-4", es: "No va en un W-4" }, correct: false },
           ],
         },
         {
-          question: {
-            en: "Robin has no dependents and no other credits. What goes in the Step 3 credit amount?",
-            es: "Robin no tiene dependientes ni otros créditos. ¿Qué va en el monto de créditos del Paso 3?",
-          },
+          question: { en: "Which date do you write next to your signature?", es: "¿Qué fecha escribes junto a tu firma?" },
           choices: [
-            { text: { en: "$0", es: "$0" }, correct: true },
-            { text: { en: "1, for Robin alone", es: "1, por Robin mismo/a" }, correct: false },
-            { text: { en: "Leave it blank", es: "Dejarlo en blanco" }, correct: false },
+            { text: { en: "The day you sign it, month first", es: "El día en que lo firmas, con el mes primero" }, correct: true },
+            { text: { en: "Your first day of work", es: "Tu primer día de trabajo" }, correct: false },
+            { text: { en: "Your date of birth", es: "Tu fecha de nacimiento" }, correct: false },
           ],
         },
         {
-          question: {
-            en: "Whose name goes in the Signature box?",
-            es: "¿De quién va el nombre en la casilla Firma?",
-          },
+          question: { en: "You are not sure which filing status is right for you. What can you do?", es: "No sabes qué estado civil es el correcto para ti. ¿Qué puedes hacer?" },
           choices: [
-            { text: { en: "Robin Avery's, the name on the form", es: "El de Robin Avery, el nombre del formulario" }, correct: true },
-            { text: { en: "Your own name", es: "Tu propio nombre" }, correct: false },
-            { text: { en: "Harborside HQ", es: "Harborside HQ" }, correct: false },
+            { text: { en: "Ask HR or a free tax helper before you sign", es: "Preguntar en Recursos Humanos o a alguien que ayude gratis con impuestos antes de firmar" }, correct: true },
+            { text: { en: "Pick the first one; it does not matter", es: "Elegir el primero; no importa" }, correct: false },
+            { text: { en: "Leave the whole form blank", es: "Dejar todo el formulario en blanco" }, correct: false },
           ],
         },
         {
-          question: {
-            en: "Robin's form date is October 1, 2026. How is that written in the Date box?",
-            es: "La fecha del formulario de Robin es el 1 de octubre de 2026. ¿Cómo se escribe en la casilla Fecha?",
-          },
+          question: { en: "In this practice lesson, which Social Security number do you use?", es: "En esta lección de práctica, ¿qué número de Seguro Social usas?" },
           choices: [
-            { text: { en: "10/01/2026 (month first)", es: "10/01/2026 (mes primero)" }, correct: true },
-            { text: { en: "01/10/2026 (day first)", es: "01/10/2026 (día primero)" }, correct: false },
-            { text: { en: "2026/10/01", es: "2026/10/01" }, correct: false },
+            { text: { en: "The sample number, 000-00-0000", es: "El número de ejemplo, 000-00-0000" }, correct: true },
+            { text: { en: "Your real number", es: "Tu número real" }, correct: false },
+            { text: { en: "A friend's number", es: "El número de un amigo" }, correct: false },
           ],
         },
       ],
+      // The optional second run (?case=practice): a made-up person's facts,
+      // so the filing-status decision can be practiced and checked.
+      practiceCase: {
+        persona: "Robin Avery",
+        scene: {
+          you: {
+            en: "You are practicing a new-hire tax form. You fill it out for a pretend person, not for you.",
+            es: "Estás practicando un formulario de impuestos para empleados nuevos. Lo llenas para una persona inventada, no para ti.",
+          },
+          people: [
+            {
+              name: "Robin Avery",
+              role: { en: "A pretend new worker", es: "Una persona recién contratada (inventada)" },
+              who: { en: "Robin just got a job and needs to fill out a W-4 before the first paycheck.", es: "Robin acaba de conseguir trabajo y tiene que llenar un W-4 antes del primer pago." },
+            },
+          ],
+          need: {
+            en: "Fill out Robin's W-4. Read Robin's facts on your info card and choose what fits Robin. Then sign with Robin's name and write the date.",
+            es: "Llena el W-4 de Robin. Lee los datos de Robin en tu tarjeta de información y elige lo que corresponde a Robin. Después firma con el nombre de Robin y escribe la fecha.",
+          },
+        },
+        // Facts about Robin, not the answers: the learner decides the filing
+        // status and credit amount from them.
+        reference: [
+          { label: { en: "Name", es: "Nombre" }, value: "Robin Avery" },
+          { label: { en: "Married", es: "Casado/a" }, value: { en: "No", es: "No" } },
+          { label: { en: "Children", es: "Hijos" }, value: { en: "None. Supports no one else.", es: "No tiene. No mantiene a nadie." } },
+          { label: { en: "Other credits", es: "Otros créditos" }, value: { en: "None", es: "Ninguno" } },
+        ],
+        takeaway: {
+          en: "On your own W-4 at a real job, you choose what is true for you. You can change it later.",
+          es: "En tu propio W-4 en un trabajo real, eliges lo que es verdad para ti. Lo puedes cambiar después.",
+        },
+        check: [
+          {
+            question: {
+              en: "Robin is not married and has no children. Which filing status fits Robin?",
+              es: "Robin no está casado/a y no tiene hijos. ¿Qué estado civil le corresponde?",
+            },
+            choices: [
+              { text: { en: "Single, or married filing separately", es: "Soltero/a, o casado/a declarando por separado" }, correct: true },
+              { text: { en: "Head of household", es: "Cabeza de familia" }, correct: false },
+              { text: { en: "Married filing jointly", es: "Casado/a declarando en conjunto" }, correct: false },
+            ],
+          },
+          {
+            question: {
+              en: "Robin has no dependents and no other credits. What goes in the Step 3 credit amount?",
+              es: "Robin no tiene dependientes ni otros créditos. ¿Qué va en el monto de créditos del Paso 3?",
+            },
+            choices: [
+              { text: { en: "$0", es: "$0" }, correct: true },
+              { text: { en: "1, for Robin alone", es: "1, por Robin mismo/a" }, correct: false },
+              { text: { en: "Leave it blank", es: "Dejarlo en blanco" }, correct: false },
+            ],
+          },
+          {
+            question: {
+              en: "Whose name goes in the Signature box?",
+              es: "¿De quién va el nombre en la casilla Firma?",
+            },
+            choices: [
+              { text: { en: "Robin Avery's, the name on the form", es: "El de Robin Avery, el nombre del formulario" }, correct: true },
+              { text: { en: "Your own name", es: "Tu propio nombre" }, correct: false },
+              { text: { en: "Harborside HQ", es: "Harborside HQ" }, correct: false },
+            ],
+          },
+          {
+            question: {
+              en: "You sign a W-4 on October 1, 2026. How do you write that in the Date box?",
+              es: "Firmas un W-4 el 1 de octubre de 2026. ¿Cómo lo escribes en la casilla Fecha?",
+            },
+            choices: [
+              { text: { en: "10/01/2026 (month first)", es: "10/01/2026 (mes primero)" }, correct: true },
+              { text: { en: "01/10/2026 (day first)", es: "01/10/2026 (día primero)" }, correct: false },
+              { text: { en: "2026/10/01", es: "2026/10/01" }, correct: false },
+            ],
+          },
+        ],
+      },
       guide: {
         skills: [
           { en: "Know what a W-4 is for", es: "Saber para qué sirve un W-4" },
@@ -2597,22 +2647,23 @@ export const TASKS: Record<TaskKey, TaskDescriptor> = {
         ],
         prepare: [
           { en: "Explain that a W-4 tells the job how much tax to take from each paycheck.", es: "Explica que el W-4 le dice al trabajo cuánto impuesto quitar de cada cheque." },
-          { en: "Tell students the form is for a fictional person, Robin Avery. Robin is not married and has no children. Robin has no other credits. They use Robin’s filing status and $0 credit total, not their own information.", es: "Diles que el formulario es de una persona ficticia, Robin Avery. Robin no está casado/a y no tiene hijos. Robin no tiene otros créditos. Usan el estado civil de Robin y su total de créditos de $0, no su propia información." },
-          { en: "Go over the three filing statuses in plain words: single, married filing jointly (a married couple), head of household (pays for a home for a child or family member).", es: "Repasa los tres estados civiles con palabras sencillas: soltero/a, casado/a declarando en conjunto (una pareja casada), cabeza de familia (paga una casa para un hijo o familiar)." },
+          { en: "Say out loud: never type a real Social Security number here. The form already has the sample number, 000-00-0000, and it cannot be changed. Students choose their own address or the sample one.", es: "Di en voz alta: nunca escriban aquí un número de Seguro Social real. El formulario ya tiene el número de ejemplo, 000-00-0000, y no se puede cambiar. Cada estudiante elige su propia dirección o la de ejemplo." },
+          { en: "Filing status is not graded: only the student knows what is true for them. Do not give tax advice. If a student is unsure, point to HR or a free VITA site.", es: "El estado civil no se califica: solo el estudiante sabe qué es verdad para su caso. No des consejos de impuestos. Si alguien no está seguro, recomienda Recursos Humanos o un sitio gratuito de VITA." },
+          { en: "To practice the filing-status decision from given facts, use the practice case after (the link on the finished form, or add ?case=practice to the lesson link).", es: "Para practicar la decisión del estado civil con datos dados, usen después el caso de práctica (el enlace en el formulario terminado, o agreguen ?case=practice al enlace de la lección)." },
         ],
         stickingPoints: [
-          { en: "Some learners choose Head of household or Married. The card explains right away why that does not fit Robin. Ask: is Robin married? Does Robin pay for a home for a child?", es: "Algunos eligen Cabeza de familia o Casado/a. La tarjeta explica enseguida por qué no le corresponde a Robin. Pregunta: ¿Robin está casado/a? ¿Paga una casa para un hijo?" },
-          { en: "Some learners type their own name as the signature. It must match the name on the form, Robin Avery. The empty box says Type the full name. Ask: whose form is this?", es: "Algunos escriben su propio nombre como firma. Debe ser igual al nombre del formulario, Robin Avery. La casilla vacía dice Escribe el nombre completo. Pregunta: ¿de quién es este formulario?" },
-          { en: "The date is October 1, 2026, month first. 10/01/2026, 10/1/2026 and 10-01-2026 all pass. 01/10/2026 (day first) does not. Ask: which number is the month?", es: "La fecha es el 1 de octubre de 2026, con el mes primero. 10/01/2026, 10/1/2026 y 10-01-2026 son correctas. 01/10/2026 (el día primero) no. Pregunta: ¿cuál número es el mes?" },
-          { en: "Step 3 is a dollar amount, not a head count. Robin has no dependent or other credits, so the total is $0; 0, $0.00 and zero are accepted.", es: "El Paso 3 es un monto en dólares, no un número de personas. Robin no tiene créditos por dependientes ni otros créditos, así que el total es $0; se aceptan 0, $0.00 y cero." },
+          { en: "Some students hesitate to type their real name or address. Both are their choice; the sample address is one click away. Names on this computer are not saved.", es: "Algunos dudan en escribir su nombre o dirección reales. Es su decisión; la dirección de ejemplo está a un clic. Los nombres no se guardan en esta computadora." },
+          { en: "The signature must match the name typed at the top of the form, the way a real form is checked.", es: "La firma debe ser igual al nombre escrito arriba en el formulario, como se revisa un formulario real." },
+          { en: "The date by the signature is the day you sign: today, month first. Today written day first (29/11/2026) gets a hint to put the month first. Ask: which number is the month?", es: "La fecha junto a la firma es el día en que firmas: hoy, con el mes primero. Si escriben la fecha de hoy con el día primero (29/11/2026), reciben una pista para poner el mes primero. Pregunta: ¿cuál número es el mes?" },
+          { en: "Step 3 is a dollar amount, not a count of people. Students with no dependents write 0; students with children may need HR or a tax helper to work out the amount.", es: "El Paso 3 es un monto en dólares, no un número de personas. Quien no tiene dependientes escribe 0; quien tiene hijos puede necesitar ayuda de Recursos Humanos o de alguien que ayude con impuestos para calcular el monto." },
         ],
         followUp: [
           { en: "What other forms might you fill out on your first day at a new job?", es: "¿Qué otros formularios podrías llenar tu primer día en un trabajo nuevo?" },
           { en: "Who can you ask for help with a tax form at work?", es: "¿A quién le puedes pedir ayuda con un formulario de impuestos en el trabajo?" },
         ],
         peerHelp: {
-          en: "A partner can point to Robin's facts, but the learner decides and fills in each box.",
-          es: "Un compañero puede señalar los datos de Robin, pero el estudiante decide y llena cada casilla.",
+          en: "A partner can point to where each box is, but the learner types their own details.",
+          es: "Un compañero puede señalar dónde está cada casilla, pero el estudiante escribe sus propios datos.",
         },
       },
     },
