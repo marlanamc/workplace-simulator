@@ -6,6 +6,8 @@ export const LESSON_COPY = {
   kicker: { en: "Lesson", es: "Lección" },
   guest: { en: "Student", es: "Estudiante" },
   doneLine: { en: "You did it. Lesson complete.", es: "Lo lograste. Terminaste la lección." },
+  checkLine: { en: "One more step: answer the questions on the screen.", es: "Un paso más: contesta las preguntas en la pantalla." },
+  checkHint: { en: "They are not a test. You can skip them.", es: "No son un examen. Puedes saltarlas." },
   practiceAgain: { en: "Practice again", es: "Practicar otra vez" },
   backToLessons: { en: "Back to lessons", es: "Volver a las lecciones" },
   library: { en: "Lessons", es: "Lecciones" },

@@ -676,6 +676,33 @@ export default function JobCard() {
       };
     }
 
+    // Where this finish was kept. Shown as soon as the task is done, with or
+    // without the quick check, so a failed save is never hidden behind it.
+    const saveLine = !lesson ? undefined
+      : lesson.save.status === "guest" ? LESSON_COPY.savedHere[lang]
+      : lesson.save.status === "saving" ? LESSON_COPY.saving[lang]
+      : lesson.save.status === "saved" ? LESSON_COPY.savedAccount[lang]
+      : lesson.save.status === "error" ? LESSON_COPY.notSaved[lang]
+      : undefined;
+
+    // The task is done but the quick check is on screen: one more step, not
+    // "complete" yet, and no big "Back to lessons" pulling past it. Practice
+    // again stays one quiet click away, and the card's "← Lessons" link
+    // (shown while the card is not green) is the way out.
+    if (lesson?.checkPending) {
+      return {
+        badge: "✓",
+        kicker: lesson.title[lang],
+        tone: "blue",
+        step: 4,
+        line: LESSON_COPY.checkLine[lang],
+        hint: [LESSON_COPY.checkHint[lang], saveLine].filter(Boolean).join(" "),
+        secondaryLabel: LESSON_COPY.practiceAgain[lang],
+        onSecondary: lesson.onRestart,
+        secondaryTestId: "lesson-practice-again",
+      };
+    }
+
     // A lesson is one task. It finishes on its own card, with the two ways
     // out a classroom needs, and never counts down the jobs left in a day.
     if (lesson && (completedTaskKeys.includes(lesson.taskKey) || (finish && active !== null && lesson.practiceRound == null))) {
@@ -691,15 +718,7 @@ export default function JobCard() {
         hint: [
           lesson.takeaway?.[lang],
           lesson.scenario === "classroom" ? lesson.sequence?.reflection[lang] : undefined,
-          lesson.save.status === "guest"
-            ? LESSON_COPY.savedHere[lang]
-            : lesson.save.status === "saving"
-              ? LESSON_COPY.saving[lang]
-              : lesson.save.status === "saved"
-                ? LESSON_COPY.savedAccount[lang]
-                : lesson.save.status === "error"
-                  ? LESSON_COPY.notSaved[lang]
-                  : undefined,
+          saveLine,
         ].filter(Boolean).join(" "),
         // Leaving is the common next step in a classroom, so it is the big
         // button; practicing again is offered quietly under it.
@@ -1285,7 +1304,7 @@ export default function JobCard() {
         {/* A lesson needs no account. Signing in (to carry this finish to a
             teacher) is a quiet link for a guest, so it never reads as a step
             the lesson requires; only a failed save gets a real button. */}
-        {lesson && script.tone === "green" && lesson.save.status === "guest" && (
+        {lesson && (script.tone === "green" || lesson.checkPending) && lesson.save.status === "guest" && (
           <button
             type="button"
             data-testid="lesson-sign-in"
@@ -1295,7 +1314,7 @@ export default function JobCard() {
             {LESSON_COPY.signInToSave[lang]}
           </button>
         )}
-        {lesson && script.tone === "green" && lesson.save.status === "error" && (
+        {lesson && (script.tone === "green" || lesson.checkPending) && lesson.save.status === "error" && (
           <button
             type="button"
             data-testid="lesson-retry-save"

@@ -54,6 +54,15 @@ test("a guest runs the sign-in lesson in guided mode and can practice again", as
 
   await finishAccountRecovery(page);
   await expect(card).toContainText("Sign in with a text code");
+  // The quick check comes first; the card waits for it instead of saying "complete".
+  await expect(page.getByTestId("comprehension-check")).toBeVisible();
+  await expect(card).toContainText("One more step: answer the questions on the screen.");
+  await expect(card).not.toContainText("Lesson complete");
+  await expect(card.getByTestId("lesson-back")).toHaveCount(0);
+  await expect(card.getByTestId("lesson-leave")).toBeVisible();
+  await page.getByTestId("check-skip").click();
+  await expect(page.getByTestId("comprehension-check")).toHaveCount(0);
+  await expect(card).toContainText("Lesson complete");
   // The finish says what the learner can now do.
   await expect(card).toContainText("Keep your code private");
   const again = card.getByTestId("lesson-practice-again");

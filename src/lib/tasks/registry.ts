@@ -259,9 +259,9 @@ export const TASKS: Record<TaskKey, TaskDescriptor> = {
             es: "¿Por qué hacer clic en Responder en vez de escribir un correo nuevo?",
           },
           choices: [
-            { text: { en: "Reply keeps your answer with the original email, so the other person can follow the conversation", es: "Responder mantiene tu respuesta junto al correo original, así la otra persona puede seguir la conversación" }, correct: true },
-            { text: { en: "Reply sends a copy to everyone in the company", es: "Responder envía una copia a todos en la empresa" }, correct: false },
-            { text: { en: "There is no difference", es: "No hay ninguna diferencia" }, correct: false },
+            { text: { en: "It keeps your answer with Maria's email, so she sees what you answered", es: "Mantiene tu respuesta junto al correo de Maria, así ella ve qué contestaste" }, correct: true },
+            { text: { en: "It sends your answer to everyone at work", es: "Envía tu respuesta a todas las personas del trabajo" }, correct: false },
+            { text: { en: "It saves your answer as a draft to send later", es: "Guarda tu respuesta como borrador para enviarla después" }, correct: false },
           ],
         },
         {
@@ -270,9 +270,9 @@ export const TASKS: Record<TaskKey, TaskDescriptor> = {
             es: "El segundo correo de Maria te pedía confirmar que podías llegar a las 10 a. m. ¿Qué respuesta la contesta?",
           },
           choices: [
-            { text: { en: "Any honest yes, like \"I can come\" or \"Sounds good\"", es: "Cualquier sí honesto, como \"Puedo ir\" o \"Suena bien\"" }, correct: true },
-            { text: { en: "Naming a different time you'd rather start", es: "Nombrar otra hora en la que prefieres empezar" }, correct: false },
-            { text: { en: "Just forwarding her email back to her", es: "Solo reenviarle su propio correo" }, correct: false },
+            { text: { en: "\"Yes, I will be there at 10.\"", es: "\"Sí, voy a estar ahí a las 10.\"" }, correct: true },
+            { text: { en: "\"Thanks for the email.\"", es: "\"Gracias por el correo.\"" }, correct: false },
+            { text: { en: "\"I can come at 11.\"", es: "\"Puedo llegar a las 11.\"" }, correct: false },
           ],
         },
         {
@@ -281,9 +281,9 @@ export const TASKS: Record<TaskKey, TaskDescriptor> = {
             es: "El correo de Darnell hacía una pregunta sobre su bolsa. ¿Qué tenía que decir tu respuesta?",
           },
           choices: [
-            { text: { en: "Where to put the bag: the shelf or under the counter", es: "Dónde dejar la bolsa: en el estante o debajo del mostrador" }, correct: true },
-            { text: { en: "Just \"Thanks for the email\"", es: "Solo \"Gracias por tu correo\"" }, correct: false },
-            { text: { en: "What time his shift starts", es: "A qué hora empieza su turno" }, correct: false },
+            { text: { en: "Where you will put your bag", es: "Dónde vas a dejar tu bolsa" }, correct: true },
+            { text: { en: "\"Thanks, see you tomorrow.\"", es: "\"Gracias, nos vemos mañana.\"" }, correct: false },
+            { text: { en: "\"Where is the shelf?\"", es: "\"¿Dónde está el estante?\"" }, correct: false },
           ],
         },
         {
@@ -292,9 +292,9 @@ export const TASKS: Record<TaskKey, TaskDescriptor> = {
             es: "¿Qué tienen en común todas las buenas respuestas de esta lección?",
           },
           choices: [
-            { text: { en: "A greeting, an answer to the actual question, and your name", es: "Un saludo, una respuesta a la pregunta real y tu nombre" }, correct: true },
-            { text: { en: "At least five sentences", es: "Al menos cinco oraciones" }, correct: false },
-            { text: { en: "A subject line you wrote yourself", es: "Un asunto redactado por ti" }, correct: false },
+            { text: { en: "A hello, an answer to the question, and your name", es: "Un saludo, la respuesta a la pregunta y tu nombre" }, correct: true },
+            { text: { en: "Long sentences with formal words", es: "Oraciones largas con palabras formales" }, correct: false },
+            { text: { en: "A new subject line you wrote yourself", es: "Un asunto nuevo que escribiste tú" }, correct: false },
           ],
         },
       ],
@@ -681,9 +681,9 @@ export const TASKS: Record<TaskKey, TaskDescriptor> = {
             es: "Una situación del hotel requería una llamada dentro de las dos horas antes del turno, en vez de un correo. ¿Por qué?",
           },
           choices: [
-            { text: { en: "Because that workplace's contact rule required a call that close to the shift", es: "Porque la regla de contacto de ese trabajo exigía una llamada tan cerca del turno" }, correct: true },
-            { text: { en: "Because email is never an acceptable way to report an absence", es: "Porque el correo nunca es una forma aceptable de avisar una ausencia" }, correct: false },
-            { text: { en: "Because hotels do not have email", es: "Porque los hoteles no tienen correo electrónico" }, correct: false },
+            { text: { en: "The hotel's rule says to call when the shift is less than 2 hours away", es: "La regla del hotel dice que llames cuando faltan menos de 2 horas para el turno" }, correct: true },
+            { text: { en: "Email is never allowed for reporting an absence", es: "Nunca se permite avisar de una ausencia por correo" }, correct: false },
+            { text: { en: "The duty manager does not read email", es: "La gerente de turno no lee el correo" }, correct: false },
           ],
         },
         {
@@ -692,9 +692,9 @@ export const TASKS: Record<TaskKey, TaskDescriptor> = {
             es: "Después de dejar un mensaje de voz en recepción, ¿qué todavía hacía falta?",
           },
           choices: [
-            { text: { en: "Following up, since a voicemail does not confirm the absence was approved", es: "Dar seguimiento, ya que un mensaje de voz no confirma que la ausencia fue aprobada" }, correct: true },
-            { text: { en: "Nothing. A voicemail is the same as a confirmed day off", es: "Nada. Un mensaje de voz es igual a un día libre confirmado" }, correct: false },
-            { text: { en: "Sending the same message again by email", es: "Enviar el mismo mensaje otra vez por correo" }, correct: false },
+            { text: { en: "Follow up, because a voicemail does not mean it was approved", es: "Dar seguimiento, porque un mensaje de voz no significa que lo aprobaron" }, correct: true },
+            { text: { en: "Nothing. A voicemail is the same as an approved day off", es: "Nada. Un mensaje de voz es lo mismo que un día libre aprobado" }, correct: false },
+            { text: { en: "Send the same voicemail again an hour later", es: "Dejar el mismo mensaje de voz otra vez una hora después" }, correct: false },
           ],
         },
         {
@@ -703,9 +703,9 @@ export const TASKS: Record<TaskKey, TaskDescriptor> = {
             es: "¿Por qué escribirle a Maria justo a las 6:12 a. m. en vez de esperar a que empiece el turno?",
           },
           choices: [
-            { text: { en: "It gives her time to find coverage before the shift starts", es: "Le da tiempo de buscar quién cubra el turno antes de que empiece" }, correct: true },
-            { text: { en: "It does not matter when you tell her, as long as you tell her eventually", es: "No importa cuándo le avises, mientras le avises en algún momento" }, correct: false },
-            { text: { en: "Managers only read messages sent before 7 AM", es: "Las gerentes solo leen mensajes enviados antes de las 7 AM" }, correct: false },
+            { text: { en: "So she has time to find someone to cover your shift", es: "Para que tenga tiempo de buscar a alguien que cubra tu turno" }, correct: true },
+            { text: { en: "It does not matter when, as long as you tell her", es: "No importa cuándo, mientras le avises" }, correct: false },
+            { text: { en: "Wait until the shift starts, in case you feel better", es: "Esperar a que empiece el turno, por si te sientes mejor" }, correct: false },
           ],
         },
       ],
@@ -755,14 +755,11 @@ export const TASKS: Record<TaskKey, TaskDescriptor> = {
       takeaway: { en: RECOVERY_COPY.en.doneBody, es: RECOVERY_COPY.es.doneBody },
       check: [
         {
-          question: {
-            en: "Which password got you signed in?",
-            es: "¿Qué contraseña te dejó entrar?",
-          },
+          question: { en: "The page says your password is wrong. What should you check first?", es: "La página dice que tu contraseña está mal. ¿Qué debes revisar primero?" },
           choices: [
-            { text: { en: "Harbor2026, exactly as written, with a capital H", es: "Harbor2026, tal cual, con H mayúscula" }, correct: true },
-            { text: { en: "harbor2026, all lowercase", es: "harbor2026, todo en minúsculas" }, correct: false },
-            { text: { en: "Any password, since the account resets it", es: "Cualquier contraseña, porque la cuenta la reinicia" }, correct: false },
+            { text: { en: "Capital letters and numbers in the password", es: "Las mayúsculas y los números de la contraseña" }, correct: true },
+            { text: { en: "Make a new account with a new password", es: "Crear una cuenta nueva con otra contraseña" }, correct: false },
+            { text: { en: "Wait a day and try the same thing again", es: "Esperar un día e intentar lo mismo otra vez" }, correct: false },
           ],
         },
         {
@@ -771,9 +768,9 @@ export const TASKS: Record<TaskKey, TaskDescriptor> = {
             es: "Dos mensajes decían \"Google\" y los dos tenían un número de 6 dígitos. ¿Cómo distinguiste el verdadero?",
           },
           choices: [
-            { text: { en: "The real one never asks you to reply with the code; the fake one did and threatened to close your account", es: "El verdadero nunca pide que respondas con el código; el falso sí lo pedía y amenazaba con cerrar la cuenta" }, correct: true },
-            { text: { en: "The real one arrived first", es: "El verdadero llegó primero" }, correct: false },
-            { text: { en: "The fake one had no numbers in it", es: "El falso no tenía números" }, correct: false },
+            { text: { en: "The real one does not ask you to send the code back", es: "El real no te pide que le mandes el código" }, correct: true },
+            { text: { en: "The real one arrived first", es: "El real llegó primero" }, correct: false },
+            { text: { en: "The real one has a longer number", es: "El real tiene un número más largo" }, correct: false },
           ],
         },
         {
@@ -793,9 +790,9 @@ export const TASKS: Record<TaskKey, TaskDescriptor> = {
             es: "¿Por qué la cuenta envía un código a tu teléfono además de pedir tu contraseña?",
           },
           choices: [
-            { text: { en: "It adds protection in case someone has stolen your password", es: "Añade protección en caso de que alguien haya robado tu contraseña" }, correct: true },
-            { text: { en: "The password alone never works", es: "La contraseña sola nunca funciona" }, correct: false },
-            { text: { en: "It is just a second way to enter the same password", es: "Es solo otra forma de escribir la misma contraseña" }, correct: false },
+            { text: { en: "In case someone steals your password", es: "Por si alguien se roba tu contraseña" }, correct: true },
+            { text: { en: "Because your password is too short", es: "Porque tu contraseña es muy corta" }, correct: false },
+            { text: { en: "So the company can send you ads", es: "Para que la empresa te mande anuncios" }, correct: false },
           ],
         },
       ],
@@ -894,10 +891,9 @@ export const TASKS: Record<TaskKey, TaskDescriptor> = {
             es: "¿Cuál fue la pista más grande de que el correo de \"Harborside IT Support\" era falso?",
           },
           choices: [
-            { text: { en: "Its address was not @harborsidecafe.com", es: "Su dirección no era @harborsidecafe.com" }, correct: true },
-            { text: { en: "It had bad grammar", es: "Tenía mala gramática" }, correct: false },
-            { text: { en: "It arrived in the morning", es: "Llegó en la mañana" }, correct: false },
-            { text: { en: "It had a company name in it", es: "Tenía el nombre de una empresa" }, correct: false },
+            { text: { en: "Its address did not end in @harborsidecafe.com", es: "Su dirección no terminaba en @harborsidecafe.com" }, correct: true },
+            { text: { en: "It had bad grammar", es: "Tenía errores de gramática" }, correct: false },
+            { text: { en: "It came early in the morning", es: "Llegó temprano en la mañana" }, correct: false },
           ],
         },
         {

@@ -32,6 +32,10 @@ export interface LessonValue {
   takeaway?: Localized;
   /** 3-5 question comprehension check, shown once after the task completes. */
   check?: LessonCheckQuestion[];
+  /** The task is done and the check is waiting: the card says "one more step", not "complete". */
+  checkPending?: boolean;
+  /** The learner answered or skipped the check. */
+  dismissCheck?: () => void;
   /** The optional practice-case run (`?case=practice`), with a made-up person's facts. */
   practiceCase?: boolean;
   mode: LessonMode;

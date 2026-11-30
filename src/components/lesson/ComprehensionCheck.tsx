@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { Lang } from "@/lib/task-types";
 import type { LessonCheckQuestion } from "@/lib/lessons/types";
 import { LESSON_COPY, CHECK_PROGRESS, fill } from "@/lib/lessons/copy";
+import { choiceOrder } from "@/lib/lessons/check-order";
 
 /**
  * A few multiple-choice recall questions shown once, right after a lesson's
@@ -53,7 +54,8 @@ export default function ComprehensionCheck({
       <div className="rounded-xl border border-[#e8eaed] p-5">
         <p className="m-0 mb-4 text-[16px] leading-relaxed text-[#202124]">{question.question[lang]}</p>
         <div className="flex flex-col gap-2">
-          {question.choices.map((choice, i) => {
+          {choiceOrder(question.choices.length, question.question.en).map((i, shown) => {
+            const choice = question.choices[i];
             const isPicked = picked === i;
             const showWrong = isPicked && !choice.correct;
             const showRight = isPicked && choice.correct;
@@ -61,7 +63,7 @@ export default function ComprehensionCheck({
               <button
                 key={i}
                 type="button"
-                data-testid={`check-choice-${index}-${i}`}
+                data-testid={`check-choice-${index}-${shown}`}
                 onClick={() => pick(i)}
                 disabled={answeredCorrectly}
                 aria-pressed={isPicked}

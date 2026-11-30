@@ -168,7 +168,6 @@ export default function BrowserClient() {
   // Shown once, right after the task completes; "Practice again" remounts
   // this whole component (a fresh progressEpoch key further up the tree),
   // so this resets for free and never needs its own restart wiring.
-  const [checkDismissed, setCheckDismissed] = useState(false);
   // Day 7's practice Wi-Fi drop (Wave 4, everyday recovery).
   const offline = offlineIncidentActive(nextTaskInTrack(currentTrack, completedTaskKeys), storyFlags[OFFLINE_FLAG], Boolean(lesson));
   const lessonTabs = lesson
@@ -638,9 +637,11 @@ export default function BrowserClient() {
 
       {/* ── Page content ─────────────────────────────────────────── */}
       <div ref={pageRef} tabIndex={-1} data-page-content className="relative min-h-0 flex-1 overflow-hidden bg-white outline-none">
-        {lesson && isConfidenceKey(lesson.taskKey) && lesson.taskKey !== "account-recovery" && lesson.practiceRound == null ? <ConfidencePractice /> : lesson?.practiceRound != null ? <LessonFollowups key={lesson.practiceRound} /> : lesson?.check?.length && !checkDismissed && completedTaskKeys.includes(lesson.taskKey) ? (
-          <ComprehensionCheck questions={lesson.check} lang={lang} onDone={() => setCheckDismissed(true)} />
-        ) : offline && !showingNewTab && active?.key !== "incident" ? (
+        {/* The check comes first once the task is done, in every lesson: before,
+            the practice and follow-up screens stayed up and it never showed. */}
+        {lesson?.checkPending && lesson.check ? (
+          <ComprehensionCheck questions={lesson.check} lang={lang} onDone={() => lesson.dismissCheck?.()} />
+        ) : lesson && isConfidenceKey(lesson.taskKey) && lesson.taskKey !== "account-recovery" && lesson.practiceRound == null ? <ConfidencePractice /> : lesson?.practiceRound != null ? <LessonFollowups key={lesson.practiceRound} /> : offline && !showingNewTab && active?.key !== "incident" ? (
           // Every page but Forms, whose done screen is still up from Day 7's first job.
           <OfflinePage />
         ) : <>
