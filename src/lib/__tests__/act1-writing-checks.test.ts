@@ -208,6 +208,14 @@ describe("Day 5: the sick call", () => {
     "Hola Maria, estoy enferma. No puedo ir hoy.",
     "no puedo trabajar esta mañana",
     "I won't be able to work my shift.",
+    // Rejected before the 2026-11-29 lesson assessment.
+    "I'm too sick to work today.",
+    "I will miss my shift today because I am sick.",
+    "I need the day off today, I am sick.",
+    "Can someone cover my shift today? I'm sick.",
+    "Estoy muy enferma para trabajar hoy.",
+    "Hoy voy a faltar a mi turno, estoy enfermo.",
+    "¿Alguien puede cubrir mi turno hoy? Estoy enferma.",
   ])("accepts: %s", (reply) => expect(sickCallVerdict(reply)).toBe("ok"));
 
   it.each([
@@ -220,5 +228,8 @@ describe("Day 5: the sick call", () => {
     ["Hola Maria, estoy enferma.", "no-absence"],
     ["I can come today.", "no-absence"],
     ["I can't wait to come today.", "no-absence"],
+    // A different way to say it, but still the wrong day.
+    ["I need the day off tomorrow.", "no-day"],
+    ["Can you cover my shift tomorrow?", "no-day"],
   ])("does not accept: %s", (reply, verdict) => expect(sickCallVerdict(reply)).toBe(verdict));
 });

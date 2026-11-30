@@ -1183,7 +1183,7 @@ export default function MailClient({ welcomeWalkthroughActive = false }: { welco
                         // Frames with a blank, not the answer; "On my own" keeps
                         // them hidden until a send has been refused.
                         starters={opening ? [openingMessage.frame[lang]] : activeMailTask === "mail-attach" ? attachStarters(lang, attached) : STARTERS[activeMailTask][lang]}
-                        missed={opening || activeMailTask === "mail-attach" ? sendMissed : undefined}
+                        missed={opening || activeMailTask === "mail-attach" || activeMailTask === "call-out-sick" ? sendMissed : undefined}
                         onPick={(s) => {
                           const draft = (body ? body + ' ' : '') + s;
                           setBody(draft);
