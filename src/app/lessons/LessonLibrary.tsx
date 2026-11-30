@@ -1,5 +1,5 @@
 import { LESSON_PATHWAYS, PATHWAY_COPY, pathwayByKey } from "@/lib/lessons/pathways";
-import { NEW_JOB_TRACK } from "@/lib/lessons/new-job-track";
+import { NEW_JOB_TRACK, newJobTrackReady } from "@/lib/lessons/new-job-track";
 import { getSessionLearnerId } from "@/lib/auth";
 import { getLearnerById } from "@/lib/db/queries";
 import { CONFIDENCE_TITLE } from "@/lib/lessons/confidence";
@@ -8,7 +8,7 @@ import Link from "next/link";
 import { Atkinson_Hyperlegible_Next } from "next/font/google";
 import { Anchor, Search, Volume2 } from "lucide-react";
 import { LESSONS, type LessonEntry } from "@/lib/lessons/catalog";
-import { IN_PROGRESS, isStudentReady, trackIsReady } from "@/lib/lessons/readiness";
+import { IN_PROGRESS, STUDENT_READY, isStudentReady, trackIsReady } from "@/lib/lessons/readiness";
 import { TASK_ICONS } from "@/lib/icons";
 import { searchLessons, libraryHref, cleanSearch } from "@/lib/lessons/library";
 import { fill, LESSON_COPY, LIBRARY_COPY, LIBRARY_VIEW_COPY } from "@/lib/lessons/copy";
@@ -63,6 +63,10 @@ export default async function LessonsPage({
   const tracks = LESSON_PATHWAYS.filter((p) => teacher || trackIsReady(p.taskKeys));
   const requested = !queryText && !skill ? pathwayByKey(first(query.pathway)) : undefined;
   const pathway = requested && tracks.includes(requested) ? requested : undefined;
+  // Until the New Job track is mostly built, the home leads with the ready
+  // lessons, in the suggested order, instead of a card of "Coming soon".
+  const showTrack = newJobTrackReady();
+  const startWith = STUDENT_READY.map((key) => LESSONS.find((l) => l.taskKey === key)!);
   const view = queryText ? "search" : skill ? "topic" : pathway ? "pathway" : "home";
   // Only offer topics that have a lesson behind them.
   const tags = SKILL_TAGS.filter((t) => inSkill(t).length > 0);
@@ -113,7 +117,7 @@ export default async function LessonsPage({
       ? [resultsLine, ...results.map((l) => l.title[lang])].join(". ")
       : view === "topic" && skill
         ? [SKILL_LABELS[skill][lang], ...topicLessons.map((l) => l.title[lang])].join(". ")
-        : `${LIBRARY_COPY.ask[lang]} ${NEW_JOB_TRACK.title[lang]}. ${NEW_JOB_TRACK.summary[lang]} ${tracks.length ? `${LIBRARY_COPY.moreTracks[lang]}: ${tracks.map(p => p.title[lang]).join(", ")}. ` : ""}${LIBRARY_COPY.chooseTopic[lang]}: ${tags.map((t) => SKILL_LABELS[t][lang]).join(", ")}`;
+        : `${LIBRARY_COPY.ask[lang]} ${showTrack ? `${NEW_JOB_TRACK.title[lang]}. ${NEW_JOB_TRACK.summary[lang]}` : `${LIBRARY_COPY.startWith[lang]}: ${startWith.map((l) => l.title[lang]).join(", ")}.`} ${tracks.length ? `${LIBRARY_COPY.moreTracks[lang]}: ${tracks.map(p => p.title[lang]).join(", ")}. ` : ""}${LIBRARY_COPY.chooseTopic[lang]}: ${tags.map((t) => SKILL_LABELS[t][lang]).join(", ")}`;
 
   const Ask = view === "home" ? "h1" : "p";
   const learner = await signedInLearner();
@@ -229,7 +233,16 @@ export default async function LessonsPage({
         </header>
 
         <main className={`mx-auto flex w-full max-w-[1120px] flex-1 flex-col gap-12 px-5 pb-14 ${view === "home" ? "-mt-24" : "pt-6"}`}>
-          {view === "home" && (
+          {view === "home" && !showTrack && (
+            <section aria-labelledby="start-with-heading" data-testid="start-with" className="flex flex-col gap-4 rounded-2xl bg-white p-7 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.4)] sm:p-9">
+              <div>
+                <h2 id="start-with-heading" className="m-0 text-[clamp(27px,3.4vw,34px)] leading-tight font-extrabold">{LIBRARY_COPY.startWith[lang]}</h2>
+                <p className="mt-2 mb-0 text-lg text-harbor-muted">{LIBRARY_COPY.startWithNote[lang]}</p>
+              </div>
+              <LibraryLessonList lang={lang} rows={startWith.map((l) => row(l, false))} numbered />
+            </section>
+          )}
+          {view === "home" && showTrack && (
             <NewJobTrackCard
               eyebrow={NEW_JOB_TRACK.eyebrow[lang]}
               title={NEW_JOB_TRACK.title[lang]}

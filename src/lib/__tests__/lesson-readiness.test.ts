@@ -3,6 +3,7 @@ import { LESSONS } from "@/lib/lessons/catalog";
 import { LESSON_PATHWAYS } from "@/lib/lessons/pathways";
 import { searchLessons } from "@/lib/lessons/library";
 import { IN_PROGRESS, STUDENT_READY, isStudentReady, trackIsReady } from "@/lib/lessons/readiness";
+import { NEW_JOB_TRACK, NEW_JOB_TRACK_MIN_READY, newJobTrackReady } from "@/lib/lessons/new-job-track";
 
 describe("lessons students see", () => {
   it("every ready lesson is a published lesson", () => {
@@ -33,5 +34,12 @@ describe("lessons students see", () => {
   it("labels hidden lessons for teachers in both languages", () => {
     expect(IN_PROGRESS.en).toMatch(/teacher/i);
     expect(IN_PROGRESS.es).toMatch(/docentes/);
+  });
+
+  it("the home leads with the ready lessons until the new-job track has enough built steps", () => {
+    const built = NEW_JOB_TRACK.steps.filter((st) => st.taskKey).length;
+    expect(newJobTrackReady()).toBe(built >= NEW_JOB_TRACK_MIN_READY);
+    // Today only the W-4 step is built, so the home shows the ready list.
+    expect(newJobTrackReady()).toBe(false);
   });
 });

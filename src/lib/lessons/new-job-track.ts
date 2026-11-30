@@ -34,3 +34,12 @@ export const NEW_JOB_TRACK = {
 
 /** The first step that has a lesson, where the Start button goes. */
 export const firstReadyStep = () => NEW_JOB_TRACK.steps.find((s) => s.taskKey);
+
+/**
+ * The track leads the library home only once enough of it is built. Until
+ * then a card that is mostly "Coming soon" advertises what is not ready, so
+ * the home shows the ready lessons instead (readiness plan, pilot home).
+ */
+export const NEW_JOB_TRACK_MIN_READY = 3;
+export const newJobTrackReady = () => NEW_JOB_TRACK.steps.filter((s) => s.taskKey).length >= NEW_JOB_TRACK_MIN_READY;
+
