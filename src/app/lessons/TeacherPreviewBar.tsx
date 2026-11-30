@@ -41,7 +41,9 @@ export default function TeacherPreviewBar({ guide }: { guide: TeacherGuide }) {
   }
 
   return (
-    <div data-testid="teacher-preview" className="fixed inset-x-0 top-0 z-[80] text-[14px] text-white">
+    // Open, the guide sits above the lesson's Job Card (z-82), which otherwise
+    // covered its left column on a Chromebook.
+    <div data-testid="teacher-preview" className={`fixed inset-x-0 top-0 ${open ? "z-[90]" : "z-[80]"} text-[14px] text-white`}>
       <div className="flex items-center gap-2 overflow-x-auto bg-[#202124] px-3" style={{ height: PREVIEW_BAR_H }}>
         <span className="shrink-0 rounded-full bg-white/15 px-2.5 py-1 text-[12px] font-semibold uppercase tracking-wide">
           {TEACHER_COPY.preview[lang]}
