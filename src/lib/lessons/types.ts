@@ -7,6 +7,12 @@ export const LESSON_MODES: readonly LessonMode[] = ["guided", "independent"];
 
 /** Shown only in teacher preview. Support is chosen by computer experience, not English level. */
 export type TeacherGuide = {
+  /**
+   * Whether the lesson fits a student, and how an advisor can tell they got
+   * it: who it is for, what to know first, and things you can see them do.
+   * Required for every lesson students see (lesson-guide-fit.test.ts).
+   */
+  fit?: { forWhom: Localized; before: Localized; gotIt: Localized[] };
   skills: Localized[];
   prepare: Localized[];
   stickingPoints: Localized[];

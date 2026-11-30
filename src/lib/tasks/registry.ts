@@ -299,6 +299,15 @@ export const TASKS: Record<TaskKey, TaskDescriptor> = {
         },
       ],
       guide: {
+        fit: {
+          forWhom: { en: "Anyone starting a job or a class that uses email. A good first email lesson for students who use a phone but not much email.", es: "Cualquier persona que empieza un trabajo o una clase que usa correo. Buena primera lección de correo para quien usa el teléfono pero casi no usa el correo." },
+          before: { en: "Can click and type in a box. No email account needed; the lesson gives everything.", es: "Sabe hacer clic y escribir en una caja. No necesita cuenta de correo; la lección da todo." },
+          gotIt: [
+            { en: "Opens an email and clicks Reply without help.", es: "Abre un correo y hace clic en Responder sin ayuda." },
+            { en: "Each reply answers the question asked: yes to 10 AM, and where the bag goes.", es: "Cada respuesta contesta la pregunta: sí a las 10 a. m. y dónde va la bolsa." },
+            { en: "On a new email on paper, says or writes a reply that answers it, with a hello and their name.", es: "Con un correo nuevo en papel, dice o escribe una respuesta que lo contesta, con un saludo y su nombre." },
+          ],
+        },
         skills: [
           { en: "Open the right email in a full inbox", es: "Abrir el correo correcto en una bandeja llena" },
           { en: "Click Reply and write a short message", es: "Hacer clic en Responder y escribir un mensaje corto" },
@@ -710,6 +719,15 @@ export const TASKS: Record<TaskKey, TaskDescriptor> = {
         },
       ],
       guide: {
+        fit: {
+          forWhom: { en: "Anyone who works shifts or will soon: restaurants, hotels, cleaning, stores, home care.", es: "Cualquier persona que trabaja por turnos o lo hará pronto: restaurantes, hoteles, limpieza, tiendas, cuidado en casa." },
+          before: { en: "Can type a short sentence. Reply to short work emails is a good lesson before this one.", es: "Sabe escribir una oración corta. Responder correos cortos del trabajo es una buena lección antes de esta." },
+          gotIt: [
+            { en: "The first email says they cannot work, and that it is today's shift.", es: "El primer correo dice que no puede trabajar y que es el turno de hoy." },
+            { en: "Reads the hotel's rule and chooses to call when the shift is less than 2 hours away.", es: "Lee la regla del hotel y elige llamar cuando faltan menos de 2 horas para el turno." },
+            { en: "On a new example, explains what to do when the rule says call and time is short.", es: "Con un ejemplo nuevo, explica qué hacer cuando la regla dice llamar y queda poco tiempo." },
+          ],
+        },
         skills: [
           { en: "Write a clear message saying you cannot attend a shift", es: "Escribir un mensaje claro indicando que no puedes asistir a un turno" },
           { en: "Choose a contact method using a supplied workplace rule", es: "Elegir un medio de contacto usando la regla del trabajo" },
@@ -809,6 +827,15 @@ export const TASKS: Record<TaskKey, TaskDescriptor> = {
         { label: { en: "Password", es: "Contraseña" }, value: LESSON_PASSWORD },
       ],
       guide: {
+        fit: {
+          forWhom: { en: "Everyone, including students who are new to computers. A good first lesson.", es: "Todas las personas, también quienes usan poco la computadora. Buena primera lección." },
+          before: { en: "Can find letters and numbers on the keyboard. Knowing Shift for a capital letter helps; the lesson gives a hint if not.", es: "Sabe encontrar letras y números en el teclado. Ayuda saber usar Shift para la mayúscula; si no, la lección da una pista." },
+          gotIt: [
+            { en: "Types the password with the capital letter, or fixes it after the hint.", es: "Escribe la contraseña con la mayúscula, o la corrige después de la pista." },
+            { en: "Uses the code from the real text, not the fake one.", es: "Usa el código del mensaje real, no del falso." },
+            { en: "Says, in any language, that you never send a code to anyone, not even a coworker.", es: "Dice, en cualquier idioma, que nunca se manda un código a nadie, ni a un compañero." },
+          ],
+        },
         skills: [
           { en: "Sign in with a username and password", es: "Iniciar sesión con usuario y contraseña" },
           { en: "Find a verification code in text messages", es: "Encontrar un código de verificación en los mensajes de texto" },
@@ -931,6 +958,15 @@ export const TASKS: Record<TaskKey, TaskDescriptor> = {
         },
       ],
       guide: {
+        fit: {
+          forWhom: { en: "Anyone with a work, school or personal email. Also useful for students who get scam texts.", es: "Cualquier persona con correo del trabajo, de la escuela o personal. También sirve para quien recibe mensajes de estafa." },
+          before: { en: "Can open an email and go back to the inbox. Sign in with a text code is a good lesson before this one.", es: "Sabe abrir un correo y volver a la bandeja de entrada. Entrar con un código por mensaje es una buena lección antes de esta." },
+          gotIt: [
+            { en: "Opens more than one email before deciding.", es: "Abre más de un correo antes de decidir." },
+            { en: "Points to the part after the @ to explain why the fake one is fake.", es: "Señala la parte después de la @ para explicar por qué el falso es falso." },
+            { en: "On a new example on paper, names one warning sign: a wrong address, a threat, a rush, or a link asking you to sign in.", es: "Con un ejemplo nuevo en papel, nombra una señal de alerta: una dirección equivocada, una amenaza, prisa o un enlace que pide entrar a la cuenta." },
+          ],
+        },
         skills: [
           { en: "Read an email's full sender address, not just the display name", es: "Leer la dirección completa de quien envía un correo, no solo el nombre mostrado" },
           { en: "Notice urgent, fear-based language in an email", es: "Notar un lenguaje urgente que busca asustar en un correo" },
@@ -2639,6 +2675,15 @@ export const TASKS: Record<TaskKey, TaskDescriptor> = {
         ],
       },
       guide: {
+        fit: {
+          forWhom: { en: "Anyone about to start a job with a paycheck.", es: "Cualquier persona que va a empezar un trabajo con cheque de pago." },
+          before: { en: "Can type in a form and choose one option. Knows the date goes month first in the U.S., or is ready to learn it.", es: "Sabe escribir en un formulario y elegir una opción. Sabe que en EE. UU. la fecha va con el mes primero, o está listo o lista para aprenderlo." },
+          gotIt: [
+            { en: "Chooses the filing status from the facts, not by trying each one.", es: "Elige el estado civil según los datos, no probando cada opción." },
+            { en: "Writes a dollar amount in Step 3 and today's date by the signature.", es: "Escribe un monto en dólares en el Paso 3 y la fecha de hoy junto a la firma." },
+            { en: "On the real IRS W-4, points to where the name, Social Security number, signature and date go.", es: "En el W-4 real del IRS, señala dónde van el nombre, el número de Seguro Social, la firma y la fecha." },
+          ],
+        },
         skills: [
           { en: "Know what a W-4 is for", es: "Saber para qué sirve un W-4" },
           { en: "Choose a filing status", es: "Elegir el estado civil para impuestos" },

@@ -47,7 +47,7 @@ export const LESSONS: LessonEntry[] = Object.values(TASKS).flatMap((t) => {
   if (!t.lesson || t.retired) return [];
   const home = lessonTabFor(t.key);
   const tabs = [...new Set([...(home ? [home] : []), ...(t.lesson.tabs ?? [])])];
-  return [{ ...t.lesson, ...(isConfidenceKey(t.key) ? { sequence: CONFIDENCE_SEQUENCES[t.key], guide: { ...confidenceGuide(t.key), atWork: t.lesson.guide.atWork }, summary: CONFIDENCE_SEQUENCES[t.key].objective } : {}), taskKey: t.key, tabs, section: TASK_LOCATIONS[t.key]?.section }];
+  return [{ ...t.lesson, ...(isConfidenceKey(t.key) ? { sequence: CONFIDENCE_SEQUENCES[t.key], guide: { ...confidenceGuide(t.key), atWork: t.lesson.guide.atWork, fit: t.lesson.guide.fit }, summary: CONFIDENCE_SEQUENCES[t.key].objective } : {}), taskKey: t.key, tabs, section: TASK_LOCATIONS[t.key]?.section }];
 });
 
 const BY_KEY = new Map(LESSONS.map((l) => [l.taskKey as string, l]));
