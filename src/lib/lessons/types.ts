@@ -83,6 +83,13 @@ export type LessonMeta = {
   title: Localized;
   sequence?: import("./confidence").LessonSequence;
   summary: Localized;
+  /**
+   * What the learner would say when this comes up at work, in their own
+   * words ("This email looks strange."). The browse page leads with it, so a
+   * learner picks by the situation they are in, not a skill name. Required
+   * for every lesson students see (lesson-readiness.test.ts).
+   */
+  situation?: Localized;
   skills: SkillTag[];
   minutes: number;
   guide: TeacherGuide;

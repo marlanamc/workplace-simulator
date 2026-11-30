@@ -120,14 +120,21 @@ export function searchLessons(skill: SkillTag | null, query: string, pool: reado
     .map((m) => m.lesson);
 }
 
-/** `teacher` shows the teacher preview links; students never see them by default. */
-export function libraryHref(lang: Lang, skill: SkillTag | null = null, query = "", teacher = false, pathway?: string) {
+/**
+ * `teacher` shows the teacher preview links; students never see them by
+ * default. `browse` is the students' page of every lesson by situation
+ * (`view=browse`); it gives way to a topic, search or track, and teachers
+ * plan from their own home instead.
+ */
+export function libraryHref(lang: Lang, skill: SkillTag | null = null, query = "", teacher = false, pathway?: string, browse = false) {
   const params = new URLSearchParams();
   if (lang === "es") params.set("lang", lang);
   if (skill) params.set("skill", skill);
   if (cleanSearch(query)) params.set("q", cleanSearch(query));
   if (teacher) params.set("teacher", "1");
-  if (!skill && !cleanSearch(query) && pathwayByKey(pathway)) params.set("pathway", pathway!);
+  const track = !skill && !cleanSearch(query) && pathwayByKey(pathway);
+  if (track) params.set("pathway", pathway!);
+  if (browse && !teacher && !skill && !cleanSearch(query) && !track) params.set("view", "browse");
   return `/lessons${params.size ? `?${params}` : ""}`;
 }
 
@@ -144,6 +151,7 @@ export function libraryReturn(raw?: string | null, lang?: Lang) {
       url.searchParams.get("q") ?? "",
       url.searchParams.get("teacher") === "1",
       url.searchParams.get("pathway") ?? undefined,
+      url.searchParams.get("view") === "browse",
     );
   } catch {
     return libraryHref(lang ?? "en");

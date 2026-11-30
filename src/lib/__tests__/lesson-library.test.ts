@@ -52,6 +52,16 @@ describe("library return navigation", () => {
     const returned = new URL(safeReturn("/lessons/mail-reply?returnTo=" + encodeURIComponent(href)), "https://test.invalid");
     expect(returned.searchParams.get("returnTo")).toContain("pathway=classwork");
   });
+  it("keeps the browse page through a lesson, and lets a topic, search or track replace it", () => {
+    expect(libraryHref("es", null, "", false, undefined, true)).toBe("/lessons?lang=es&view=browse");
+    expect(libraryReturn("/lessons?view=browse&lang=es", "en")).toBe("/lessons?view=browse");
+    expect(libraryHref("en", "email", "", false, undefined, true)).toBe("/lessons?skill=email");
+    expect(libraryHref("en", null, "tax", false, undefined, true)).toBe("/lessons?q=tax");
+    expect(libraryHref("en", null, "", false, "classwork", true)).toBe("/lessons?pathway=classwork");
+    // Teachers plan from their own home, so browse is students' only.
+    expect(libraryHref("en", null, "", true, undefined, true)).toBe("/lessons?teacher=1");
+    expect(libraryReturn("/lessons?view=other")).toBe("/lessons");
+  });
   it("offers short pathways of unique published lessons with bilingual goals", () => {
     expect(new Set(LESSON_PATHWAYS.map(p => p.key)).size).toBe(LESSON_PATHWAYS.length);
     for (const pathway of LESSON_PATHWAYS) {

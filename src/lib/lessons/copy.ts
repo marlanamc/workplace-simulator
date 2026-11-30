@@ -147,6 +147,32 @@ export const LIBRARY_COPY = {
   },
 } satisfies Record<string, Localized>;
 
+/** The students' home (one next lesson) and browse page (every lesson by situation). */
+export const HOME_COPY = {
+  allLessons: { en: "All lessons", es: "Todas las lecciones" },
+  home: { en: "Home", es: "Inicio" },
+  first: { en: "Here is your first lesson.", es: "Esta es tu primera lección." },
+  next: { en: "Welcome back. Here is your next lesson.", es: "Hola de nuevo. Esta es tu próxima lección." },
+  allDone: { en: "You did all {n} lessons.", es: "Hiciste las {n} lecciones." },
+  allDoneNote: {
+    en: "Do any lesson again to practice more. Your advisor can help you choose.",
+    es: "Haz cualquier lección otra vez para practicar más. Tu asesor te puede ayudar a elegir.",
+  },
+  startLesson: { en: "Start lesson", es: "Empezar la lección" },
+  aboutMinutes: { en: "About {n} minutes. You can stop and come back.", es: "Unos {n} minutos. Puedes parar y volver después." },
+  position: { en: "Lesson {i} of {n}", es: "Lección {i} de {n}" },
+  somethingElse: { en: "Something else happening at work?", es: "¿Pasa otra cosa en el trabajo?" },
+  seeAll: { en: "See all {n} lessons", es: "Ver las {n} lecciones" },
+  yourLessons: { en: "Your lessons", es: "Tus lecciones" },
+  browseTitle: { en: "What is happening at work?", es: "¿Qué está pasando en el trabajo?" },
+  browseNote: {
+    en: "Choose the one that sounds like you. Each lesson is practice. Nothing is real.",
+    es: "Elige lo que se parece a lo que te pasa. Cada lección es práctica. Nada es real.",
+  },
+  upNext: { en: "Up next", es: "La próxima" },
+  practice: { en: "Practice this", es: "Practicar esto" },
+} satisfies Record<string, Localized>;
+
 export const fill = (text: string, values: Record<string, string | number>) =>
   text.replace(/\{(\w+)\}/g, (m, k: string) => (k in values ? String(values[k]) : m));
 

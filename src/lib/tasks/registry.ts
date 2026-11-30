@@ -223,6 +223,7 @@ export const TASKS: Record<TaskKey, TaskDescriptor> = {
     jobCardDoneLine: { en: "You replied to your new manager and coworker.", es: "Le respondiste a tu nueva gerente y a tu compañero." },
     lesson: {
       title: { en: "Reply to short work emails", es: "Responder correos cortos del trabajo" },
+      situation: { en: "My manager sent me an email.", es: "Mi gerente me mandó un correo." },
       summary: {
         en: "Read three short emails from a manager and a coworker, and write a reply to each one.",
         es: "Lee tres correos cortos de una gerente y un compañero, y responde a cada uno.",
@@ -653,6 +654,7 @@ export const TASKS: Record<TaskKey, TaskDescriptor> = {
     readPause: readMail(),
     lesson: {
       title: { en: "Report an absence and follow up", es: "Avisar de una ausencia y dar seguimiento" },
+      situation: { en: "I'm sick and can't go to work.", es: "Me siento mal y no puedo ir a trabajar." },
       summary: { en: "Write an absence email, use a different workplace's contact rule, and follow up when nobody answers.", es: "Escribe un correo de ausencia, usa la regla de contacto de otro trabajo y da seguimiento cuando nadie contesta." },
       skills: ["email", "workplace-systems"],
       minutes: 20,
@@ -764,6 +766,7 @@ export const TASKS: Record<TaskKey, TaskDescriptor> = {
     location: browser("Open Sign In", "account-recovery"),
     lesson: {
       title: { en: "Sign in with a text code", es: "Iniciar sesión con un código de texto" },
+      situation: { en: "I need to sign in, and it sent me a code.", es: "Necesito iniciar sesión y me mandó un código." },
       summary: {
         en: "Sign in to a work account, find the real code in your texts, and type it in.",
         es: "Inicia sesión en una cuenta de trabajo, busca el código correcto en tus mensajes y escríbelo.",
@@ -883,6 +886,7 @@ export const TASKS: Record<TaskKey, TaskDescriptor> = {
     location: browser("Open Inbox", "phishing-check"),
     lesson: {
       title: { en: "Spot a phishing email", es: "Identificar un correo de phishing" },
+      situation: { en: "This email looks strange.", es: "Este correo se ve raro." },
       summary: {
         en: "Open four emails, tell the fake one from the real ones, and report it.",
         es: "Abre cuatro correos, distingue el falso de los reales y repórtalo.",
@@ -2541,6 +2545,7 @@ export const TASKS: Record<TaskKey, TaskDescriptor> = {
     jobCardLine: { en: "Complete Robin’s W-4 using Robin’s facts. Choose the filing status and enter the total credits. Sign and date the form. Then click Submit W-4.", es: "Completa el W-4 de Robin con sus datos. Elige el estado civil tributario y escribe el total de créditos. Firma y fecha el formulario. Después haz clic en Enviar W-4." },
     lesson: {
       title: { en: "Fill out a W-4 tax form", es: "Llenar el formulario de impuestos W-4" },
+      situation: { en: "I got a new job, and they gave me a tax form.", es: "Conseguí un trabajo nuevo y me dieron un formulario de impuestos." },
       summary: {
         en: "Fill out a practice W-4 as yourself, with a sample Social Security number, then sign, date and print it.",
         es: "Llena un W-4 de práctica con tus propios datos y un número de Seguro Social de ejemplo, y luego fírmalo, ponle la fecha e imprímelo.",
