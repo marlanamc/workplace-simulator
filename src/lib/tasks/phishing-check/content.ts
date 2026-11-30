@@ -47,39 +47,11 @@ export const FAKE_DOMAIN = "harborside-cafe-help.com";
 /**
  * The practice inbox: four messages, newest first, the way a real inbox
  * lists them. Opening any message is free; only one of the four is the
- * phishing email to report. Harborside IT Support and Harborside Payroll are
+ * phishing email to report. The fake is third, not first, so a learner has
+ * to read the senders rather than report the top message. Harborside IT Support and Harborside Payroll are
  * fictional company accounts, not people, so they need no cast introduction.
  */
 export const EMAILS: InboxEmail[] = [
-  {
-    key: "fake",
-    fromName: "Harborside IT Support",
-    fromAddress: `support@${FAKE_DOMAIN}`,
-    subject: {
-      en: "Urgent: Your Account Will Be Locked Today",
-      es: "Urgente: Tu cuenta se bloqueará hoy",
-    },
-    preview: {
-      en: "Your account access expires today. Verify now to keep it open.",
-      es: "El acceso a tu cuenta vence hoy. Verifica ahora para mantenerla abierta.",
-    },
-    body: {
-      en: [
-        "Your Harborside account access expires today.",
-        "If you do not verify now, your account will be locked.",
-        "To confirm this is really you, reply to this email with your password.",
-      ],
-      es: [
-        "El acceso a tu cuenta de Harborside vence hoy.",
-        "Si no verificas ahora, tu cuenta quedará bloqueada.",
-        "Para confirmar que de verdad eres tú, responde este correo con tu contraseña.",
-      ],
-    },
-    signature: { en: "Harborside IT Support", es: "Soporte de TI de Harborside" },
-    when: { en: "Today, 9:14 AM", es: "Hoy, 9:14 a. m." },
-    isTarget: true,
-    hasVerifyLink: true,
-  },
   {
     key: "renata",
     fromName: "Renata Silva",
@@ -103,7 +75,7 @@ export const EMAILS: InboxEmail[] = [
       ],
     },
     signature: { en: "Renata", es: "Renata" },
-    when: { en: "Yesterday, 4:02 PM", es: "Ayer, 4:02 p. m." },
+    when: { en: "Today, 9:14 AM", es: "Hoy, 9:14 a. m." },
     isTarget: false,
     wrongHint: wrongHint(
       "This one is real. It is from Renata, your manager, at her usual address. It only asks about next week's schedule, with no urgent threat and no request for a password. Keep looking for the email that is not really from Harborside.",
@@ -133,12 +105,41 @@ export const EMAILS: InboxEmail[] = [
       ],
     },
     signature: { en: "Harborside Payroll", es: "Nómina de Harborside" },
-    when: { en: "2 days ago", es: "Hace 2 días" },
+    when: { en: "Today, 8:05 AM", es: "Hoy, 8:05 a. m." },
     isTarget: false,
     wrongHint: wrongHint(
       "This one is real. It comes from Harborside's own payroll address, only tells you something, and has no link to click and no urgent threat. Keep looking for the email that is not really from Harborside.",
       "Este es real. Viene de la dirección de nómina de Harborside, solo te informa algo y no tiene ningún enlace ni amenaza urgente. Sigue buscando el correo que no es realmente de Harborside."
     ),
+  },
+  {
+    key: "fake",
+    fromName: "Harborside IT Support",
+    fromAddress: `support@${FAKE_DOMAIN}`,
+    subject: {
+      en: "Urgent: Your Account Will Be Locked Today",
+      es: "Urgente: Tu cuenta se bloqueará hoy",
+    },
+    preview: {
+      en: "Your account access expires today. Verify now to keep it open.",
+      es: "El acceso a tu cuenta vence hoy. Verifica ahora para mantenerla abierta.",
+    },
+    body: {
+      en: [
+        "Your Harborside account access expires today.",
+        "If you do not verify now, your account will be locked.",
+        "To confirm this is really you, reply to this email with your password.",
+      ],
+      es: [
+        "El acceso a tu cuenta de Harborside vence hoy.",
+        "Si no verificas ahora, tu cuenta quedará bloqueada.",
+        "Para confirmar que de verdad eres tú, responde este correo con tu contraseña.",
+      ],
+    },
+    signature: { en: "Harborside IT Support", es: "Soporte de TI de Harborside" },
+    when: { en: "Today, 6:48 AM", es: "Hoy, 6:48 a. m." },
+    isTarget: true,
+    hasVerifyLink: true,
   },
   {
     key: "supply",
