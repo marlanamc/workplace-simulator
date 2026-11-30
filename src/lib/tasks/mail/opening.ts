@@ -1,6 +1,7 @@
 import { CAST } from '@/lib/cast';
 import type { Lang, Localized } from '@/lib/task-types';
 import { bagVerdict, hasBlank, startTimeVerdict, type BagVerdict, type StartTimeVerdict } from '@/lib/tasks/mail/reply-grading';
+import { words } from '@/lib/grading/meaning';
 
 export const OPENING_IDS = ['welcome', 'start-time', 'cups'] as const;
 export type OpeningMessageId = typeof OPENING_IDS[number];
@@ -121,3 +122,22 @@ export function openingInstruction(index: number, view: string, hasText: boolean
   if (index === 0 && view === 'compose') return FIRST_REPLY_GUIDANCE;
   return hasText ? copy('Click Send.', 'Haz clic en Enviar.') : message.objective;
 }
+
+/** A hello or a thank-you at the start of a work reply. */
+const GREETING = /\b(hi|hello|hey|dear|good morning|good afternoon|good evening|thanks|thank you|hola|buenos dias|buenas tardes|buenas noches|buenas|querid[oa]|estimad[oa]|gracias)\b/;
+
+/**
+ * An accepted reply that is very short or has no hello ("ok", "Yes 10").
+ * It still passes: the lesson gives one friendly tip about greeting and
+ * signing, once, and never blocks the learner on it.
+ */
+export function replyCourtesyTip(body: string): boolean {
+  const ws = words(body);
+  return ws.length < 3 || !GREETING.test(ws.join(' '));
+}
+
+export const REPLY_COURTESY_TIP: Localized = copy(
+  'Your reply answers the question. At work, most replies also say hello and end with your name, like: Hi Maria, … Thanks, (your name). You can write a follow-up, or click Check my work to go on.',
+  'Tu respuesta contesta la pregunta. En el trabajo, casi todas las respuestas también saludan y terminan con tu nombre, por ejemplo: Hola, Maria, … Gracias, (tu nombre). Puedes escribir otro correo o hacer clic en Revisar mi trabajo para seguir.',
+);
+

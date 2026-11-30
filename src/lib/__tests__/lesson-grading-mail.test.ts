@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { bagVerdict, startTimeVerdict } from "@/lib/tasks/mail/reply-grading";
-import { OPENING_CORRECTIONS, OPENING_MESSAGES, openingReplyAccepted, openingReplyVerdict, openingInstruction } from "@/lib/tasks/mail/opening";
+import { OPENING_CORRECTIONS, OPENING_MESSAGES, REPLY_COURTESY_TIP, openingReplyAccepted, openingReplyVerdict, openingInstruction, replyCourtesyTip } from "@/lib/tasks/mail/opening";
 import {
   ATTACH_CORRECTIONS,
   CONFIRM_COPY,
@@ -89,6 +89,51 @@ describe("mail-reply: where the bag goes", () => {
     ["Hi Darnell, I will put my bag ___.", "blank"],
   ] as const)("rejects %j as %s", (text, reason) => {
     expect(bagVerdict(text)).toBe(reason);
+  });
+});
+
+/** Real answers the 2026-11-29 assessment found rejected. */
+describe("mail-reply: honest answers that used to be refused", () => {
+  it.each([
+    "I'll be there at 9:45 so I'm early.",
+    "I can come at 9:30, a little early",
+    "Yes, I will arrive at 9:50 before my shift",
+    "Llego a las 9:30, temprano.",
+    "Sí, voy a llegar a las 9:45, antes de mi turno",
+  ])("coming early is a yes to 10 AM: %j", (reply) => expect(startTimeVerdict(reply)).toBe("ok"));
+
+  it.each(["I'll be there at 11.", "Can I come at 9:45 pm early?", "I will come at 10:30"])(
+    "a later time, or an evening time, is still not 10 AM: %j",
+    (reply) => expect(startTimeVerdict(reply)).toBe("other-time"),
+  );
+
+  it.each([
+    "I will put it on the shelf, not on the floor.",
+    "On the shelf, not in the kitchen",
+    "Lo voy a dejar en el estante, no en el piso.",
+  ])("a no about some other place is fine: %j", (reply) => expect(bagVerdict(reply)).toBe("ok"));
+
+  it.each([
+    "I won't put it on the shelf",
+    "I will not leave it under the counter",
+    "No la voy a dejar en el estante",
+  ])("a no about the place Darnell named is still caught: %j", (reply) => expect(bagVerdict(reply)).toBe("negated"));
+});
+
+describe("mail-reply: the greeting-and-name tip", () => {
+  it.each(["ok", "asdf", "Yes I will be there", "On the shelf"])("suggests a greeting for %j", (reply) =>
+    expect(replyCourtesyTip(reply)).toBe(true));
+
+  it.each([
+    "Hi Maria, yes, I will be there at 10. Ana",
+    "Hola Maria, sí voy a estar. Gracias",
+    "Thank you! I will put it on the shelf. Luis",
+    "Buenos días, Darnell. En el estante.",
+  ])("leaves a greeted reply alone: %j", (reply) => expect(replyCourtesyTip(reply)).toBe(false));
+
+  it("names a greeting and your name in both languages, and says how to go on", () => {
+    expect(REPLY_COURTESY_TIP.en).toMatch(/hello[^]*your name[^]*Check my work/);
+    expect(REPLY_COURTESY_TIP.es).toMatch(/saludan[^]*tu nombre[^]*Revisar mi trabajo/);
   });
 });
 

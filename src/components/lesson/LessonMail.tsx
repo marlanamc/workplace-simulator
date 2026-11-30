@@ -5,12 +5,16 @@ import { ArrowLeft, FileText, Inbox, Pencil, Search, Send, Star } from "lucide-r
 import { useProgress } from "@/lib/progress-context";
 import { OPENING_CLUTTER } from "@/lib/tasks/mail/content";
 import type { ConfidenceScenario } from "@/lib/tasks/confidence/content";
+import type { Localized } from "@/lib/task-types";
+
+/** An email the learner already answered earlier in the lesson. It stays in the inbox, read. */
+export type AnsweredEmail = { key: string; from: string; initials: string; color: string; time: string; subject: Localized; body: Localized };
 import SettingsPopover from "@/components/task/SettingsPopover";
 
 type View = "home" | "read" | "edit" | "sent";
 
 /** MailClient's original Mail chrome, with lesson-owned drafts and assessment. */
-export default function LessonMail({ scenario, view, onView, onReply, onResume, onCompose, newMessage, compose, sources, sent, sentCount, hasDraft }: {
+export default function LessonMail({ scenario, view, onView, onReply, onResume, onCompose, newMessage, compose, sources, sent, sentCount, hasDraft, answered = [], requestTime = "10:10 AM" }: {
   scenario: ConfidenceScenario;
   view: View;
   onView: (view: View) => void;
@@ -23,6 +27,8 @@ export default function LessonMail({ scenario, view, onView, onReply, onResume, 
   sent: ReactNode;
   sentCount: number;
   hasDraft: boolean;
+  answered?: AnsweredEmail[];
+  requestTime?: string;
 }) {
   const { lang, bigText, setBigText } = useProgress();
   const t = (en: string, es: string) => lang === "es" ? es : en;
@@ -33,7 +39,8 @@ export default function LessonMail({ scenario, view, onView, onReply, onResume, 
   const [read, setRead] = useState<string[]>([]);
   const person = (scenario.recipient ?? "").split("@")[0].split(/[._-]/).map(s => s.charAt(0).toUpperCase() + s.slice(1)).join(" ");
   const rows = [
-    { key: "request", from: person, initials: person.split(" ").map(s => s[0]).join("").slice(0, 2), color: "#1a73e8", subject: scenario.title[lang], preview: scenario.request[lang], body: [scenario.request[lang]] },
+    { key: "request", from: person, initials: person.split(" ").map(s => s[0]).join("").slice(0, 2), color: "#1a73e8", subject: scenario.title[lang], preview: scenario.request[lang], body: [scenario.request[lang]], time: requestTime },
+    ...answered.map(m => ({ key: m.key, from: m.from, initials: m.initials, color: m.color, subject: m.subject[lang], preview: m.body[lang], body: [m.body[lang]], time: m.time })),
     ...OPENING_CLUTTER.map(m => ({ key: m.key, from: m.from, initials: m.initials, color: m.color, subject: m.subject[lang], preview: m.preview[lang], body: m.body?.[lang] ?? [m.preview[lang]] })),
   ];
   const message = opened ? rows.find(r => r.key === opened) : rows[0];
@@ -75,7 +82,7 @@ export default function LessonMail({ scenario, view, onView, onReply, onResume, 
               <button aria-label={`${t("Star", "Destacar")}: ${row.subject}`} aria-pressed={starred.includes(row.key)} onClick={() => setStarred(old => old.includes(row.key) ? old.filter(k => k !== row.key) : [...old, row.key])} className="min-h-11 shrink-0 px-3 text-[#5f6368]"><Star size={18} fill={starred.includes(row.key) ? "#fbbc04" : "none"} aria-hidden /></button>
               <button data-showme={row.key === "request" ? "lesson-mail-target" : undefined} onClick={() => { setOpened(row.key); setRead(old => [...old, row.key]); onView("read"); }} className="flex min-w-0 flex-1 items-start gap-3 py-4 pr-4 text-left">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-medium text-white" style={{ background: row.color }}>{row.initials}</span>
-                <div className="min-w-0 flex-1"><div className={`flex items-baseline justify-between gap-2 ${row.key === "request" && !read.includes(row.key) ? "font-bold" : "font-medium"}`}><span className="truncate">{row.from}</span><span className="shrink-0 text-xs font-normal text-[#444746]">{row.key === "request" ? "10:10 AM" : t("Yesterday", "Ayer")}</span></div><p className={`truncate ${row.key === "request" && !read.includes(row.key) ? "font-bold text-[#001d35]" : "text-[#444746]"}`}>{row.subject}</p><p className="truncate text-[13px] text-[#5f6368]">{row.preview}</p>{row.key === "request" && <span className="sr-only">{scenario.recipient}</span>}</div>
+                <div className="min-w-0 flex-1"><div className={`flex items-baseline justify-between gap-2 ${row.key === "request" && !read.includes(row.key) ? "font-bold" : "font-medium"}`}><span className="truncate">{row.from}</span><span className="shrink-0 text-xs font-normal text-[#444746]">{"time" in row && row.time ? row.time : t("Yesterday", "Ayer")}</span></div><p className={`truncate ${row.key === "request" && !read.includes(row.key) ? "font-bold text-[#001d35]" : "text-[#444746]"}`}>{row.subject}</p><p className="truncate text-[13px] text-[#5f6368]">{row.preview}</p>{row.key === "request" && <span className="sr-only">{scenario.recipient}</span>}</div>
               </button>
             </div>)}
             {!visibleRows.length && <p className="p-6 text-[#5f6368]">{t("No messages found", "No se encontraron mensajes")}</p>}

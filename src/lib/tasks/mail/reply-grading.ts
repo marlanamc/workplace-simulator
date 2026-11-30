@@ -28,6 +28,22 @@ function namesOtherTime(t: string): boolean {
   return times.some(([, h, m]) => Number(h) !== 10 || (m !== undefined && Number(m) !== 0));
 }
 
+/** "early", "before", "temprano": arriving ahead of the start time. */
+const EARLY = /\b(early|earlier|before|ahead|antes|temprano)\b/;
+
+/**
+ * "I'll be there at 9:45 so I'm early": every clock time named is before
+ * 10 AM, and the reply says so. Coming early is a yes to 10 AM.
+ */
+function comesEarly(t: string): boolean {
+  if (!EARLY.test(t) || EXPLICIT_PM.test(t)) return false;
+  const times = [
+    ...t.matchAll(/\b(?:at|by|around|a las|para las)\s*(\d{1,2})(?:[:.h](\d{2}))?\b/g),
+    ...t.matchAll(/\b(\d{1,2})(?:[:.h](\d{2}))?\s*(?:am|a\.? ?m\.?)(?![a-z])/g),
+  ];
+  return times.length > 0 && times.every(([, h]) => Number(h) >= 6 && Number(h) < 10);
+}
+
 /** "10 pm", "10:00 p.m.": the right hour, the wrong half of the day. */
 const EXPLICIT_PM = /\b\d{1,2}(?:[:.h]\d{2})?\s*p\.? ?m\.?(?![a-z])/i;
 
@@ -59,6 +75,7 @@ export function startTimeVerdict(response: string): StartTimeVerdict {
   if (UNCLEAR.test(t) && !DECLINES.test(t)) return "unclear";
   if (/^(no|nope|nah)\b/.test(t) || DECLINES.test(t) || NEGATED_ATTEND.test(t)) return "declines";
   if (LATE.test(t)) return "late";
+  if (comesEarly(t)) return "ok";
   if (namesOtherTime(t)) return "other-time";
   if (EXPLICIT_PM.test(t)) return "other-time";
   if (UNCLEAR.test(t)) return "unclear";
@@ -69,10 +86,14 @@ export function startTimeVerdict(response: string): StartTimeVerdict {
 const UNDER_COUNTER_EN = /\b(under|undr|below|beneath|underneath)\b.{0,35}\b(counter|conter|worktop)\b/;
 const UNDER_COUNTER_ES = /\b(debajo|bajo)\b.{0,35}\b(mostrador|meson|barra|encimera)\b/;
 const SHELF = /\b(shelf|shelves|shelve|estante|repisa)\b/;
-/** "won't put it under", "no están debajo": a negation in the same clause, just before the place. */
-// Up to four words between: Spanish puts more there ("no la voy a dejar debajo").
+/**
+ * "won't put it under", "no la voy a dejar en el estante": a negation in the
+ * same clause (no comma between), before the place Darnell named. A "not"
+ * in front of some other place ("on the shelf, not on the floor") is fine.
+ */
+// Up to six words between: Spanish puts more there ("no la voy a dejar en el estante").
 const NEGATED_PLACE =
-  /\b(not|no|never|won'?t|can'?t|cannot|don'?t|nunca|jamas)\b(?: [\w']+){0,4} (under|undr|below|beneath|underneath|on|debajo|bajo|en|shelf|estante|repisa)\b/;
+  /\b(not|no|never|won'?t|can'?t|cannot|don'?t|nunca|jamas)\b(?: [\w']+){0,6} (under|undr|below|beneath|underneath|debajo|bajo|shelf|shelves|shelve|estante|repisa|counter|mostrador)\b/;
 
 /**
  * Darnell: "you can leave your bag on the shelf under the counter. Reply and
