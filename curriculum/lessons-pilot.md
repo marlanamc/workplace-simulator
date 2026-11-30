@@ -199,7 +199,7 @@ The two lines about what the lesson rejected or accepted matter most. A good ans
 
 ## After each session
 
-Send the sheets to Marlana within a day. Flag these immediately; one time is enough:
+Send the sheets to Marlana within a day, or add them to the [pilot log](lessons-pilot-log.md). Flag these immediately; one time is enough:
 
 - A student could not continue without you doing it for them.
 - The lesson called a correct answer wrong.

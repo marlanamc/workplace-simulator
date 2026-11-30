@@ -48,7 +48,24 @@ Only the pilot set. Each line is one PR. Size: S = under a day, M = 1–2 days, 
 | 1.10 | **Follow-ups found during 1.3–1.4.** Absence situation 2's Job Card line packs four actions into one sentence; split it. Decide whether the email greeting tip needs a calmer style than the orange correction box. | Found while fixing 1.3 and 1.4. | S | Each Job Card line in the five pilot lessons asks for one action. |
 | 1.9 | **Dry run.** You and one advisor walk the five lessons with the protocol, no students. Fix whatever trips you up. | Protocol untested. | S | The advisor can run a session from the protocol alone. |
 
-**Progress:** 1.1 → #66, 1.3 → #67, 1.4 → #68, 1.5 → #69 (open for review).
+**Progress (2026-11-30):** all Phase 1 code is built; only the dry run (1.9) is left.
+
+| Item | PR | Status |
+|---|---|---|
+| 1.1 W-4 bugs, plus this plan and the pilot protocol | #66 | Merged |
+| 1.2 W-4 as your own form, print, Robin practice case; fixes the I-9 appearing after the W-4 | #73 | Merged |
+| 1.3 Email reply grading, plus the calmer greeting tip (1.10) | #67 | In review |
+| 1.4 Absence grading | #68 | In review |
+| 1.5 Phishing giveaways ("Reportar" kept) | #69 | In review |
+| 1.6 Quick check in every lesson, shuffled; card waits for it | #71 | In review |
+| 1.7 Students see only ready lessons, plus the pilot home: "Start with these lessons" | #70 | In review |
+| 1.8 Teacher guide: who it's for, before, "they've got it when" | #72 | In review |
+| 1.9 Dry run with one advisor | none | Marlana to schedule |
+| 1.10 One action per Job Card line in follow-up rounds | #74 | In review |
+
+**Pilot home (decided 2026-11-29):** until at least three steps of the New Job track have lessons, the library home leads with the five ready lessons in suggested order instead of the track card.
+
+**Known test gap:** 4 tests in `e2e/lesson-followups.spec.ts` (Files and Attach a file follow-ups) fail on `main` as well. Those lessons are hidden from students; fix or remove the tests when Phase 3 rebuilds them. Run lesson e2e against a production build (`E2E_PROD=1 E2E_PORT=3100`); `next dev` with several workers gives false timeouts.
 
 `npm run check` stays green on every PR. Run `npm run test:e2e` for anything that touches the Job Card or lessons.
 
@@ -59,7 +76,7 @@ Follow [lessons-pilot.md](lessons-pilot.md).
 - **Round A (one-on-one with advisors):** 4–6 students across both languages, including at least one computer beginner in each. 1–2 lessons per session.
 - **Fix round:** anything flagged as urgent in the protocol gets fixed and rechecked with a fresh student before Round B.
 - **Round B (level-3 class sample):** one lesson for the whole class, probably Sign in with a text code or Reply to short work emails. Watch 2–3 students closely.
-- **Record results** in a new `curriculum/lessons-pilot-log.md`: one row per student per lesson, with participant codes only. Update the ready table at the bottom of this plan.
+- **Record results** in [`curriculum/lessons-pilot-log.md`](lessons-pilot-log.md): one row per student per lesson, with participant codes only. Update the ready table at the bottom of this plan.
 
 ## Phase 3: Rebuild the rest, one at a time
 
@@ -109,8 +126,8 @@ Update this after each pilot round. "Ready" means ready for advisor-supported us
 
 | Lesson | Phase 1 fixes | Round A EN | Round A ES | Round B | Ready? |
 |---|---|---|---|---|---|
-| Sign in with a text code | Pending | Pending | Pending | Pending | No |
-| Spot a phishing email | Pending | Pending | Pending | Pending | No |
-| Reply to short work emails | Pending | Pending | Pending | Pending | No |
-| Report an absence | Pending | Pending | Pending | Pending | No |
-| W-4 | Pending | Pending | Pending | Pending | No |
+| Sign in with a text code | Built (see PRs) | Pending | Pending | Pending | No |
+| Spot a phishing email | Built (see PRs) | Pending | Pending | Pending | No |
+| Reply to short work emails | Built (see PRs) | Pending | Pending | Pending | No |
+| Report an absence | Built (see PRs) | Pending | Pending | Pending | No |
+| W-4 | Built (see PRs) | Pending | Pending | Pending | No |
