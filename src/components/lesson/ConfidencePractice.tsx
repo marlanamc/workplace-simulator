@@ -53,6 +53,9 @@ function Practice(){
   const [newMessage,setNewMessage]=useState(false);
   // The greeting-and-name tip is shown once per lesson, and never blocks.
   const [courtesyShown,setCourtesyShown]=useState(false);
+  // The sent reply the tip is about. The tip is advice, not a mistake, so it
+  // is the card's own instruction (calm), not an orange correction box.
+  const [tipFor,setTipFor]=useState<Record<string,string>|null>(null);
   const [addMenu,setAddMenu]=useState(false);
   const [picker,setPicker]=useState(false);
   const [preview,setPreview]=useState<string|null>(null);
@@ -83,7 +86,7 @@ function Practice(){
     if(!receipt)return;
     const problem=assessPractice(key,scenario,s,receipt,message);
     if(problem){correct(`${t('Practice feedback: ','Comentario de práctica: ')}${problem[lang]}`);return;}
-    if(key==='mail-reply'&&scenario==='classroom'&&!courtesyShown&&replyCourtesyTip(receipt.body??'')){setCourtesyShown(true);correct(REPLY_COURTESY_TIP[lang]);return;}
+    if(key==='mail-reply'&&scenario==='classroom'&&!courtesyShown&&replyCourtesyTip(receipt.body??'')){setCourtesyShown(true);setTipFor(receipt);return;}
     clearCorrection();
     if(key==='mail-reply'&&scenario==='classroom'&&message<2){
       const next=practiceScenario(key,scenario,message+1);setMessage(message+1);setNewMessage(false);setValues({recipient:next.recipient??''});setReceipt(null);setView('home');return;
@@ -91,7 +94,7 @@ function Practice(){
     markComplete(key);
   };
   const status=coursework?t('Turned in','Entregado'):files?t('Sharing updated','Acceso actualizado'):calendar?t('Proposal sent · awaiting organizer','Propuesta enviada · pendiente de aceptación'):schedule?t('Request sent · awaiting approval','Solicitud enviada · pendiente de aprobación'):t('Sent','Enviado');
-  const instruction=receipt?(mail?l('Read the email you sent. Then click Check my work.','Lee el correo que enviaste. Después haz clic en Revisar mi trabajo.'):l('Look at the result. Then click Check my work.','Mira el resultado. Después haz clic en Revisar mi trabajo.')) : s.guidance;
+  const instruction=receipt&&tipFor===receipt?REPLY_COURTESY_TIP:receipt?(mail?l('Read the email you sent. Then click Check my work.','Lee el correo que enviaste. Después haz clic en Revisar mi trabajo.'):l('Look at the result. Then click Check my work.','Mira el resultado. Después haz clic en Revisar mi trabajo.')) : s.guidance;
   const field=(name:string,label:string,type='text')=><label className="block">{label}<input aria-label={label} className={input} type={type} required={name!=='recipient'||!files} value={values[name]??''} onChange={e=>set(name,e.target.value)} /></label>;
   const source=<section aria-label={t('Source material','Documentos')} className="space-y-3">{s.sources.map((src,i)=><article key={i} className="rounded-lg border border-[#dadce0] bg-[#f8fafd] p-4"><h3 className="font-semibold">{src.title[lang]}</h3><p className="mt-2 whitespace-pre-line">{src.text[lang]}</p></article>)}</section>;
   const closePicker=()=>{setPicker(false);requestAnimationFrame(()=>opener.current?.focus());};
