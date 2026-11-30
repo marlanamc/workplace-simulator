@@ -31,9 +31,13 @@ export default function LessonFollowups() {
     setAnswers((prev) => ({ ...prev, [id]: value }));
     if (id === "attachment") requestAnimationFrame(() => attachmentControl.current?.focus());
   };
+  // One thing at a time: choose, then Review, then check and confirm.
+  const allChosen = round.fields.every((f) => answers[f.id]);
   const instruction = review
-    ? { en: "Check the details against the source material. Edit if needed, then confirm.", es: "Revisa los detalles con los documentos. Corrige si hace falta y luego confirma." }
-    : round.guidance;
+    ? { en: `Check the details. Then click ${round.action.en}.`, es: `Revisa los datos. Después haz clic en ${round.action.es}.` }
+    : allChosen
+      ? { en: "Click Review.", es: "Haz clic en Revisar." }
+      : round.guidance;
 
   return (
     <div className="h-full overflow-y-auto bg-[#f8fafc] text-[#202124]" data-testid="lesson-followup" data-round={round.id}>

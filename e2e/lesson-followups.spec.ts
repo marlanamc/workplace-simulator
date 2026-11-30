@@ -29,8 +29,12 @@ for (const lang of ["en", "es"]) {
     await expect(page.getByTestId("lesson-followup")).toHaveAttribute("data-round", "absence-policy");
     await verifyShowMe(page, lang === "en" ? "en" : "es", "followup-sources");
     await expect(page.getByTestId("lesson-practice-again")).toHaveCount(0);
+    // One thing at a time on the card: choose, then Review, then check and confirm.
+    await expect(card).toContainText(lang === "en" ? "Choose whom to contact and what to say." : "Elige a quién contactar");
+    await expect(card).not.toContainText(lang === "en" ? "Click Review" : "Haz clic en Revisar");
     await choose(page, "contact", "email");
     await choose(page, "message", "shift");
+    await expect(card).toContainText(lang === "en" ? "Click Review." : "Haz clic en Revisar.");
     await page.getByTestId("practice-review-button").click();
     await expect(card).toContainText(lang === "en" ? "50 minutes" : "50 minutos");
     await expect(page.locator('input[value="shift"]')).toBeChecked();

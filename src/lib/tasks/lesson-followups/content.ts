@@ -8,6 +8,11 @@ export type PracticeRound = {
   id: string;
   title: Localized;
   goal: Localized;
+  /**
+   * What to read and choose, one step. The Job Card adds "Click Review." and
+   * then "Check the details. Then click <action>." itself, so each line asks
+   * for one thing (readiness plan 1.10).
+   */
   guidance: Localized;
   sources: { title: Localized; lines: Localized[] }[];
   fields: PracticeField[];
@@ -24,7 +29,7 @@ export const FOLLOWUP_ROUNDS: Partial<Record<TaskKey, PracticeRound[]>> = {
     {
       id: "appointment-duration", title: l("Tuesday · Elena's appointment", "Martes · La cita de Elena"),
       goal: { en: "Read Elena’s message and the calendar. Select a start and end time for her whole visit. Click Review, check the details, then click Save and confirm.", es: "Lee el mensaje de Elena y la agenda. Selecciona la hora de inicio y fin de su visita completa. Haz clic en Revisar, comprueba los datos y después haz clic en Guardar y confirmar." },
-      guidance: { en: "Read Elena’s message and the calendar. Select a start and end time for her whole visit. Click Review, check the details, then click Save and confirm.", es: "Lee el mensaje de Elena y la agenda. Selecciona la hora de inicio y fin de su visita completa. Haz clic en Revisar, comprueba los datos y después haz clic en Guardar y confirmar." },
+      guidance: { en: "Read Elena’s message and the calendar. Select a start and end time for her whole visit.", es: "Lee el mensaje de Elena y la agenda. Selecciona la hora de inicio y fin de su visita completa." },
       sources: [
         { title: l("Phone message · Elena Ortiz", "Mensaje telefónico · Elena Ortiz"), lines: [l("Tuesday, September 8. I can arrive at 2:00 PM. I must leave by 3:00 PM. My visit takes 30 minutes.", "Martes 8 de septiembre. Puedo llegar a las 2:00 p. m. Debo salir antes de las 3:00 p. m. Mi visita dura 30 minutos.")] },
         { title: l("Tuesday calendar", "Agenda del martes"), lines: [l("2:00–2:15 PM · Open", "2:00–2:15 p. m. · Libre"), l("2:15–2:30 PM · Staff meeting", "2:15–2:30 p. m. · Reunión del personal"), l("2:30–3:00 PM · Open", "2:30–3:00 p. m. · Libre"), l("3:00–3:30 PM · Open", "3:00–3:30 p. m. · Libre")] },
@@ -37,7 +42,7 @@ export const FOLLOWUP_ROUNDS: Partial<Record<TaskKey, PracticeRound[]>> = {
     {
       id: "appointment-no-slot", title: l("Wednesday · Elena requests a change", "Miércoles · Elena pide un cambio"),
       goal: { en: "Read Elena’s new message and Wednesday’s calendar. Choose what to do with Tuesday’s appointment and what to tell Elena. Click Review, check the details, then click Update and send.", es: "Lee el nuevo mensaje de Elena y la agenda del miércoles. Elige qué hacer con la cita del martes y qué decirle a Elena. Haz clic en Revisar, comprueba los datos y después haz clic en Actualizar y enviar." },
-      guidance: { en: "Read Elena’s new message and Wednesday’s calendar. Choose what to do with Tuesday’s appointment and what to tell Elena. Click Review, check the details, then click Update and send.", es: "Lee el nuevo mensaje de Elena y la agenda del miércoles. Elige qué hacer con la cita del martes y qué decirle a Elena. Haz clic en Revisar, comprueba los datos y después haz clic en Actualizar y enviar." },
+      guidance: { en: "Read Elena’s new message and Wednesday’s calendar. Choose what to do with Tuesday’s appointment and what to tell Elena.", es: "Lee el nuevo mensaje de Elena y la agenda del miércoles. Elige qué hacer con la cita del martes y qué decirle a Elena." },
       sources: [
         { title: l("New message · Elena Ortiz", "Nuevo mensaje · Elena Ortiz"), lines: [l("I cannot come Tuesday. Please cancel that visit. Can I come Wednesday between 9:00 and 10:00 AM? I still need 30 minutes.", "No puedo ir el martes. Cancelen esa cita, por favor. ¿Puedo ir el miércoles entre las 9:00 y las 10:00 a. m.? Todavía necesito 30 minutos.")] },
         { title: l("Wednesday calendar", "Agenda del miércoles"), lines: [l("9:00–9:45 AM · Booked", "9:00–9:45 a. m. · Reservado"), l("9:45–10:00 AM · Open", "9:45–10:00 a. m. · Libre"), l("10:00–10:30 AM · Open", "10:00–10:30 a. m. · Libre")] },
@@ -51,7 +56,7 @@ export const FOLLOWUP_ROUNDS: Partial<Record<TaskKey, PracticeRound[]>> = {
     {
       id: "files-current", title: l("Harbor Hotel · Room checklist", "Hotel Harbor · Lista de habitaciones"),
       goal: { en: "Read Luis’s request and the file details. Choose the file and access he needs. Click Review, check the details, then click Share.", es: "Lee la solicitud de Luis y los detalles de los archivos. Elige el archivo y el acceso que necesita. Haz clic en Revisar, comprueba los datos y después haz clic en Compartir." },
-      guidance: { en: "Read Luis’s request and the file details. Choose the file and access he needs. Click Review, check the details, then click Share.", es: "Lee la solicitud de Luis y los detalles de los archivos. Elige el archivo y el acceso que necesita. Haz clic en Revisar, comprueba los datos y después haz clic en Compartir." },
+      guidance: { en: "Read Luis’s request and the file details. Choose the file and access he needs.", es: "Lee la solicitud de Luis y los detalles de los archivos. Elige el archivo y el acceso que necesita." },
       sources: [
         { title: l("Message · Luis, housekeeping lead", "Mensaje · Luis, encargado de limpieza"), lines: [l("Please share the approved September room checklist. I only need to read it. The October draft is still being reviewed.", "Comparte la lista aprobada de habitaciones de septiembre. Solo necesito leerla. El borrador de octubre sigue en revisión.")] },
         { title: l("Shared folder · File details", "Carpeta compartida · Detalles"), lines: [l("Rooms-Aug.pdf · Approved · August", "Rooms-Aug.pdf · Aprobado · Agosto"), l("Rooms-Sep.pdf · Approved · September", "Rooms-Sep.pdf · Aprobado · Septiembre"), l("Rooms-Oct-draft.pdf · Draft · October", "Rooms-Oct-draft.pdf · Borrador · Octubre")] },
@@ -63,7 +68,7 @@ export const FOLLOWUP_ROUNDS: Partial<Record<TaskKey, PracticeRound[]>> = {
     {
       id: "files-access", title: l("Harbor Hotel · Access request", "Hotel Harbor · Solicitud de acceso"),
       goal: { en: "Read the manager’s message and access request. Choose the person and permission. Click Review, check the details, then click Save access.", es: "Lee el mensaje de la gerente y la solicitud de acceso. Elige la persona y el permiso. Haz clic en Revisar, comprueba los datos y después haz clic en Guardar acceso." },
-      guidance: { en: "Read the manager’s message and access request. Choose the person and permission. Click Review, check the details, then click Save access.", es: "Lee el mensaje de la gerente y la solicitud de acceso. Elige la persona y el permiso. Haz clic en Revisar, comprueba los datos y después haz clic en Guardar acceso." },
+      guidance: { en: "Read the manager’s message and access request. Choose the person and permission.", es: "Lee el mensaje de la gerente y la solicitud de acceso. Elige la persona y el permiso." },
       sources: [
         { title: l("Message · Hotel manager", "Mensaje · Gerente del hotel"), lines: [l("Priya on our team needs to correct room numbers in Rooms-Sep.pdf. Her work account is priya@harbor.example. Keep this file restricted to named staff.", "Priya, de nuestro equipo, necesita corregir números de habitaciones en Rooms-Sep.pdf. Su cuenta de trabajo es priya@harbor.example. Mantén el archivo restringido al personal indicado.")] },
         { title: l("Access request · Rooms-Sep.pdf", "Solicitud de acceso · Rooms-Sep.pdf"), lines: [l("Priya: I opened the link with my work account. It says I need access.", "Priya: Abrí el enlace con mi cuenta de trabajo. Dice que necesito acceso."), l("Current access: Restricted · Luis: Viewer", "Acceso actual: Restringido · Luis: Lector")] },
@@ -77,7 +82,7 @@ export const FOLLOWUP_ROUNDS: Partial<Record<TaskKey, PracticeRound[]>> = {
     {
       id: "attachment-replace", title: l("WorkMail · Revised stock count", "WorkMail · Conteo de existencias corregido"),
       goal: { en: "Read Nia’s request and the file details. Replace the old attachment and choose a reply. Click Review, check the details, then click Send reply.", es: "Lee la solicitud de Nia y los detalles de los archivos. Reemplaza el adjunto viejo y elige una respuesta. Haz clic en Revisar, comprueba los datos y después haz clic en Enviar respuesta." },
-      guidance: { en: "Read Nia’s request and the file details. Replace the old attachment and choose a reply. Click Review, check the details, then click Send reply.", es: "Lee la solicitud de Nia y los detalles de los archivos. Reemplaza el adjunto viejo y elige una respuesta. Haz clic en Revisar, comprueba los datos y después haz clic en Enviar respuesta." },
+      guidance: { en: "Read Nia’s request and the file details. Replace the old attachment and choose a reply.", es: "Lee la solicitud de Nia y los detalles de los archivos. Reemplaza el adjunto viejo y elige una respuesta." },
       sources: [
         { title: l("From · Nia, stockroom lead", "De · Nia, encargada del almacén"), lines: [l("The August count in your draft is out of date. Please replace it with the approved September count. Send only one file.", "El conteo de agosto de tu borrador está desactualizado. Reemplázalo con el conteo aprobado de septiembre. Envía solo un archivo.")] },
         { title: l("Files · Stock counts", "Archivos · Conteos"), lines: [l("Stock-Aug.pdf · August · Approved", "Stock-Aug.pdf · Agosto · Aprobado"), l("Stock-Sep-draft.pdf · September · Not approved", "Stock-Sep-draft.pdf · Septiembre · Sin aprobar"), l("Stock-Sep.pdf · September · Approved", "Stock-Sep.pdf · Septiembre · Aprobado")] },
@@ -89,7 +94,7 @@ export const FOLLOWUP_ROUNDS: Partial<Record<TaskKey, PracticeRound[]>> = {
     {
       id: "attachment-missing", title: l("WorkMail · Missing approved file", "WorkMail · Falta el archivo aprobado"),
       goal: { en: "Read Omar’s request and check the files. Choose whether to attach a file and what to tell Omar. Click Review, check the details, then click Send reply.", es: "Lee la solicitud de Omar y revisa los archivos. Elige si vas a adjuntar un archivo y qué decirle a Omar. Haz clic en Revisar, comprueba los datos y después haz clic en Enviar respuesta." },
-      guidance: { en: "Read Omar’s request and check the files. Choose whether to attach a file and what to tell Omar. Click Review, check the details, then click Send reply.", es: "Lee la solicitud de Omar y revisa los archivos. Elige si vas a adjuntar un archivo y qué decirle a Omar. Haz clic en Revisar, comprueba los datos y después haz clic en Enviar respuesta." },
+      guidance: { en: "Read Omar’s request and check the files. Choose whether to attach a file and what to tell Omar.", es: "Lee la solicitud de Omar y revisa los archivos. Elige si vas a adjuntar un archivo y qué decirle a Omar." },
       sources: [
         { title: l("From · Omar, supervisor", "De · Omar, supervisor"), lines: [l("Please send the approved October inspection report. Do not send a draft. If it is missing, ask me for the approved copy.", "Envía el informe aprobado de inspección de octubre. No envíes un borrador. Si falta, pídeme la copia aprobada.")] },
         { title: l("Folder · Inspection reports", "Carpeta · Informes de inspección"), lines: [l("Inspection-Sep.pdf · Approved · September", "Inspection-Sep.pdf · Aprobado · Septiembre"), l("Inspection-Oct-draft.pdf · Draft · October", "Inspection-Oct-draft.pdf · Borrador · Octubre")] },
@@ -103,7 +108,7 @@ export const FOLLOWUP_ROUNDS: Partial<Record<TaskKey, PracticeRound[]>> = {
     {
       id: "absence-policy", title: l("Harbor Hotel · Today's shift", "Hotel Harbor · Turno de hoy"),
       goal: { en: "Read the shift note and hotel contact rule. Choose whom to contact and what to say. Click Review, check the details, then click Place simulated call.", es: "Lee la nota del turno y la regla de contacto del hotel. Elige a quién contactar y qué decir. Haz clic en Revisar, comprueba los datos y después haz clic en Hacer llamada simulada." },
-      guidance: { en: "Read the shift note and hotel contact rule. Choose whom to contact and what to say. Click Review, check the details, then click Place simulated call.", es: "Lee la nota del turno y la regla de contacto del hotel. Elige a quién contactar y qué decir. Haz clic en Revisar, comprueba los datos y después haz clic en Hacer llamada simulada." },
+      guidance: { en: "Read the shift note and hotel contact rule. Choose whom to contact and what to say.", es: "Lee la nota del turno y la regla de contacto del hotel. Elige a quién contactar y qué decir." },
       sources: [
         { title: l("Your shift note", "Tu nota del turno"), lines: [l("It is 8:10 AM on Friday. Your shift starts today at 9:00 AM. You are sick and cannot work today.", "Son las 8:10 a. m. del viernes. Tu turno comienza hoy a las 9:00 a. m. Te sientes mal y no puedes trabajar hoy.")] },
         { title: l("Hotel contact rule", "Regla de contacto del hotel"), lines: [l("If your shift starts in less than two hours, call the duty manager. Otherwise, email the duty manager. The team chat is not an absence report.", "Si faltan menos de dos horas para tu turno, llama a la gerente de guardia. Si falta más tiempo, envíale un correo. El chat del equipo no cuenta como aviso de ausencia."), l("Duty manager today: Rosa. State the shift you will miss. Medical details are not required.", "Gerente de guardia hoy: Rosa. Indica a qué turno faltarás. No se requieren detalles médicos.")] },
@@ -115,7 +120,7 @@ export const FOLLOWUP_ROUNDS: Partial<Record<TaskKey, PracticeRound[]>> = {
     {
       id: "absence-no-answer", title: l("Harbor Hotel · No answer", "Hotel Harbor · Sin respuesta"),
       goal: { en: "Read the call log and follow-up rule. Choose the next contact and message. Click Review, check the details, then click Place simulated call.", es: "Lee el registro de llamadas y la regla de seguimiento. Elige el próximo contacto y el mensaje. Haz clic en Revisar, comprueba los datos y después haz clic en Hacer llamada simulada." },
-      guidance: { en: "Read the call log and follow-up rule. Choose the next contact and message. Click Review, check the details, then click Place simulated call.", es: "Lee el registro de llamadas y la regla de seguimiento. Elige el próximo contacto y el mensaje. Haz clic en Revisar, comprueba los datos y después haz clic en Hacer llamada simulada." },
+      guidance: { en: "Read the call log and follow-up rule. Choose the next contact and message.", es: "Lee el registro de llamadas y la regla de seguimiento. Elige el próximo contacto y el mensaje." },
       sources: [
         { title: l("Call log · Friday, 8:12 AM", "Registro de llamadas · Viernes, 8:12 a. m."), lines: [l("Rosa · No answer. You left a voicemail: I cannot work my 9:00 AM shift today.", "Rosa · Sin respuesta. Dejaste un mensaje: No puedo trabajar mi turno de las 9:00 a. m. de hoy.")] },
         { title: l("Hotel follow-up rule", "Regla de seguimiento del hotel"), lines: [l("If the duty manager does not answer, leave a voicemail and call the front desk. Ask the front desk to notify the duty manager. A voicemail is not a confirmation.", "Si la gerente de guardia no contesta, deja un mensaje y llama a recepción. Pide que avisen a la gerente de guardia. Un mensaje de voz no es una confirmación.")] },
