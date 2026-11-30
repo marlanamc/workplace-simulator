@@ -18,6 +18,8 @@ export type LibraryRow = {
   previewHref?: string;
   materialsHref?: string;
   sequenceHref?: string;
+  /** Teacher view only: why students don't see this lesson yet. */
+  note?: string;
   /** Search results: the lesson's icon on its topic color. Topic lists show a numbered life ring instead. */
   icon?: ReactNode;
   solid?: string;
@@ -73,6 +75,11 @@ function Row({ lang, row, number, done }: { lang: Lang; row: LibraryRow; number:
       <div className="flex min-w-0 flex-[1_1_240px] flex-col gap-2">
         <h3 className="m-0 text-[22px] leading-tight font-extrabold text-pretty">{row.title}</h3>
         {row.summary && <p className="m-0 text-[17px] leading-snug text-pretty text-harbor-ink">{row.summary}</p>}
+        {row.note && (
+          <p data-testid="lesson-in-progress" className="m-0 self-start rounded-md bg-harbor-sand px-2.5 py-1 text-sm font-bold text-harbor-ink">
+            {row.note}
+          </p>
+        )}
         <p className="m-0 flex flex-wrap items-center gap-x-3 gap-y-2 text-[17px] text-harbor-muted">
           {row.chip && (
             <span className="rounded-full px-3.5 py-1 font-extrabold" style={{ background: row.chip.tint, color: row.chip.deep }}>

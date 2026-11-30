@@ -17,9 +17,10 @@ for (const lang of ["en", "es"] as const) {
   test(`${lang}: search, preview and completion preserve library context`, async ({ page }) => {
     await page.goto(`/lessons?teacher=1${lang === "es" ? "&lang=es" : ""}`);
     await waitForInteractive(page);
-    // Home is tracks and topics, not lessons.
+    // Home is the ready lessons, then topics; no other lesson rows.
     await expect(page.getByRole("heading", { name: lang === "es" ? "Practica una habilidad" : "Practice one skill", exact: true })).toBeVisible();
-    await expect(page.locator('[data-testid^="lesson-card-"]')).toHaveCount(0);
+    await expect(page.locator('[data-testid^="lesson-card-"]')).toHaveCount(5);
+    await expect(page.getByTestId("start-with").locator('[data-testid^="lesson-card-"]')).toHaveCount(5);
     await page.getByTestId("skill-filter-forms").click();
     await expect(page.getByRole("heading", { level: 1, name: lang === "es" ? "Formularios" : "Forms" })).toBeVisible();
     // Search inside the topic keeps the topic.
@@ -86,12 +87,17 @@ test("no results, language switching, clearing and keyboard search", async ({ pa
   await expect(page).toHaveURL(/\/lessons\?lang=es$/);
 });
 
-test("the featured new-job track starts its first ready lesson", async ({ page }) => {
+test("until the new-job track is built, the home leads with the ready lessons in order", async ({ page }) => {
   await page.goto("/lessons");
-  const track = page.getByTestId("new-job-track");
-  await expect(track.getByRole("heading", { name: "Starting a New Job" })).toBeVisible();
-  await expect(track.getByText("Coming soon")).toHaveCount(4);
-  await track.getByTestId("new-job-start").click();
+  await expect(page.getByTestId("new-job-track")).toHaveCount(0);
+  await expect(page.getByText("Coming soon")).toHaveCount(0);
+  const list = page.getByTestId("start-with");
+  await expect(list.getByRole("heading", { name: "Start with these lessons" })).toBeVisible();
+  const cards = list.locator('[data-testid^="lesson-card-"]');
+  expect(await cards.evaluateAll((nodes) => nodes.map((n) => n.getAttribute("data-testid")))).toEqual([
+    "lesson-card-account-recovery", "lesson-card-phishing-check", "lesson-card-mail-reply", "lesson-card-call-out-sick", "lesson-card-w4-form",
+  ]);
+  await list.getByTestId("lesson-card-w4-form").getByRole("link").first().click();
   await expect(page).toHaveURL(/\/lessons\/w4-form\?/);
 });
 
@@ -139,16 +145,16 @@ for (const lang of ["en", "es"]) {
     await expect(page.getByTestId("confidence-collection")).toHaveCount(0);
     await expect(page.getByTestId("teacher-view-bar")).toHaveCount(0);
     await page.getByTestId("skill-filter-email").click();
-    const studentRow = page.getByTestId("lesson-card-mail-attach");
+    const studentRow = page.getByTestId("lesson-card-mail-reply");
     await expect(studentRow.getByRole("link")).toHaveCount(1);
     await page.getByRole("link", { name: lang === "es" ? "Para docentes" : "For teachers", exact: true }).click();
     await expect(page.getByTestId("teacher-view-bar")).toBeVisible();
-    await expect(page.getByTestId("lesson-card-mail-attach").getByTestId("lesson-teaching-sequence")).toBeVisible();
+    await expect(page.getByTestId("lesson-card-mail-reply").getByTestId("lesson-teaching-sequence")).toBeVisible();
     await page.getByTestId("preview-student-view").click();
     await expect(page).not.toHaveURL(/teacher=1/);
     await expect(page).toHaveURL(/skill=email/);
     if (lang === "es") await expect(page).toHaveURL(/lang=es/);
-    await expect(page.getByTestId("lesson-card-mail-attach").getByRole("link")).toHaveCount(1);
+    await expect(page.getByTestId("lesson-card-mail-reply").getByRole("link")).toHaveCount(1);
     await expect(page.getByTestId("teacher-view-bar")).toHaveCount(0);
     await page.goto(`/lessons?teacher=1&lang=${lang}`);
     await expect(page.getByTestId("confidence-collection")).toBeVisible();

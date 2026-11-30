@@ -37,7 +37,10 @@ export function NewJobTrackCard({
   const ready = steps.filter((s) => s.href);
   const next = ready.find((s) => !isDone(s));
   const target = next ?? ready[0];
-  const label = !next && target ? again : ready.some(isDone) ? continueLabel : start;
+  // When the first steps are not built yet, say where Start goes, so the
+  // track does not seem to skip them.
+  const startLabel = target && target !== steps[0] ? `${start}: ${target.label}` : start;
+  const label = !next && target ? again : ready.some(isDone) ? continueLabel : startLabel;
 
   return (
     <section

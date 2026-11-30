@@ -1,5 +1,5 @@
 import { LESSON_PATHWAYS, PATHWAY_COPY, pathwayByKey } from "@/lib/lessons/pathways";
-import { NEW_JOB_TRACK } from "@/lib/lessons/new-job-track";
+import { NEW_JOB_TRACK, newJobTrackReady } from "@/lib/lessons/new-job-track";
 import { getSessionLearnerId } from "@/lib/auth";
 import { getLearnerById } from "@/lib/db/queries";
 import { CONFIDENCE_TITLE } from "@/lib/lessons/confidence";
@@ -8,6 +8,7 @@ import Link from "next/link";
 import { Atkinson_Hyperlegible_Next } from "next/font/google";
 import { Anchor, Search, Volume2 } from "lucide-react";
 import { LESSONS, type LessonEntry } from "@/lib/lessons/catalog";
+import { IN_PROGRESS, STUDENT_READY, isStudentReady, trackIsReady } from "@/lib/lessons/readiness";
 import { TASK_ICONS } from "@/lib/icons";
 import { searchLessons, libraryHref, cleanSearch } from "@/lib/lessons/library";
 import { fill, LESSON_COPY, LIBRARY_COPY, LIBRARY_VIEW_COPY } from "@/lib/lessons/copy";
@@ -37,7 +38,6 @@ async function signedInLearner() {
   }
 }
 
-const inSkill = (skill: SkillTag) => LESSONS.filter((l) => l.skills.includes(skill));
 
 /**
  * The lesson library. Four views from the URL, so it works without
@@ -56,7 +56,17 @@ export default async function LessonsPage({
   const skill: SkillTag | null = isSkillTag(rawSkill) ? rawSkill : null;
   const queryText = cleanSearch(first(query.q) ?? "");
   const teacher = first(query.teacher) === "1";
-  const pathway = !queryText && !skill ? pathwayByKey(first(query.pathway)) : undefined;
+  // Students see only lessons that are ready; teachers see every lesson.
+  const shown = teacher ? LESSONS : LESSONS.filter((l) => isStudentReady(l.taskKey));
+  const inSkill = (t: SkillTag) => shown.filter((l) => l.skills.includes(t));
+  const readyIn = (keys: readonly string[]) => keys.filter((k) => shown.some((l) => l.taskKey === k));
+  const tracks = LESSON_PATHWAYS.filter((p) => teacher || trackIsReady(p.taskKeys));
+  const requested = !queryText && !skill ? pathwayByKey(first(query.pathway)) : undefined;
+  const pathway = requested && tracks.includes(requested) ? requested : undefined;
+  // Until the New Job track is mostly built, the home leads with the ready
+  // lessons, in the suggested order, instead of a card of "Coming soon".
+  const showTrack = newJobTrackReady();
+  const startWith = STUDENT_READY.map((key) => LESSONS.find((l) => l.taskKey === key)!);
   const view = queryText ? "search" : skill ? "topic" : pathway ? "pathway" : "home";
   // Only offer topics that have a lesson behind them.
   const tags = SKILL_TAGS.filter((t) => inSkill(t).length > 0);
@@ -82,6 +92,7 @@ export default async function LessonsPage({
       materialsHref: teacher ? materialsHref(l.taskKey, lang) : undefined,
       previewHref: teacher ? lessonHref(l.taskKey, true) : undefined,
       sequenceHref: teacher && l.sequence ? `/lessons/confidence?teacher=1&lesson=${l.taskKey}&lang=${lang}` : undefined,
+      note: teacher && !isStudentReady(l.taskKey) ? IN_PROGRESS[lang] : undefined,
       ...(withIcon && look && topic
         ? {
             icon: <Icon size={30} />,
@@ -92,9 +103,9 @@ export default async function LessonsPage({
     };
   };
 
-  const results = view === "search" ? searchLessons(skill, queryText) : [];
+  const results = view === "search" ? searchLessons(skill, queryText, shown) : [];
   const topicLessons = skill ? inSkill(skill) : [];
-  const pathwayLessons = pathway?.taskKeys.map(key => LESSONS.find(l => l.taskKey === key)!) ?? [];
+  const pathwayLessons = pathway ? readyIn(pathway.taskKeys).map(key => shown.find(l => l.taskKey === key)!) : [];
   const resultsLine = fill(
     LIBRARY_COPY[skill ? (results.length === 1 ? "oneResultIn" : "resultsIn") : results.length === 1 ? "oneResult" : "results"][lang],
     { n: results.length, q: queryText, topic: skill ? SKILL_LABELS[skill][lang] : "" },
@@ -106,14 +117,14 @@ export default async function LessonsPage({
       ? [resultsLine, ...results.map((l) => l.title[lang])].join(". ")
       : view === "topic" && skill
         ? [SKILL_LABELS[skill][lang], ...topicLessons.map((l) => l.title[lang])].join(". ")
-        : `${LIBRARY_COPY.ask[lang]} ${NEW_JOB_TRACK.title[lang]}. ${NEW_JOB_TRACK.summary[lang]} ${LIBRARY_COPY.moreTracks[lang]}: ${LESSON_PATHWAYS.map(p => p.title[lang]).join(", ")}. ${LIBRARY_COPY.chooseTopic[lang]}: ${tags.map((t) => SKILL_LABELS[t][lang]).join(", ")}`;
+        : `${LIBRARY_COPY.ask[lang]} ${showTrack ? `${NEW_JOB_TRACK.title[lang]}. ${NEW_JOB_TRACK.summary[lang]}` : `${LIBRARY_COPY.startWith[lang]}: ${startWith.map((l) => l.title[lang]).join(", ")}.`} ${tracks.length ? `${LIBRARY_COPY.moreTracks[lang]}: ${tracks.map(p => p.title[lang]).join(", ")}. ` : ""}${LIBRARY_COPY.chooseTopic[lang]}: ${tags.map((t) => SKILL_LABELS[t][lang]).join(", ")}`;
 
   const Ask = view === "home" ? "h1" : "p";
   const learner = await signedInLearner();
   const signInHref = `/login?next=${encodeURIComponent(here)}`;
 
   return (
-    <LibraryDoneProvider lessonKeys={LESSONS.map((l) => l.taskKey)}>
+    <LibraryDoneProvider lessonKeys={shown.map((l) => l.taskKey)}>
       <div lang={lang} className={`harbor ${atkinson.className} flex min-h-screen flex-1 flex-col bg-harbor-sail text-harbor-ink antialiased`}>
         <header className={`bg-harbor-navy px-5 pt-5 text-white ${view === "home" ? "pb-32" : "pb-14"}`}>
           <div className="mx-auto flex max-w-[1080px] flex-col gap-7">
@@ -222,7 +233,16 @@ export default async function LessonsPage({
         </header>
 
         <main className={`mx-auto flex w-full max-w-[1120px] flex-1 flex-col gap-12 px-5 pb-14 ${view === "home" ? "-mt-24" : "pt-6"}`}>
-          {view === "home" && (
+          {view === "home" && !showTrack && (
+            <section aria-labelledby="start-with-heading" data-testid="start-with" className="flex flex-col gap-4 rounded-2xl bg-white p-7 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.4)] sm:p-9">
+              <div>
+                <h2 id="start-with-heading" className="m-0 text-[clamp(27px,3.4vw,34px)] leading-tight font-extrabold">{LIBRARY_COPY.startWith[lang]}</h2>
+                <p className="mt-2 mb-0 text-lg text-harbor-muted">{LIBRARY_COPY.startWithNote[lang]}</p>
+              </div>
+              <LibraryLessonList lang={lang} rows={startWith.map((l) => row(l, false))} numbered />
+            </section>
+          )}
+          {view === "home" && showTrack && (
             <NewJobTrackCard
               eyebrow={NEW_JOB_TRACK.eyebrow[lang]}
               title={NEW_JOB_TRACK.title[lang]}
@@ -248,11 +268,11 @@ export default async function LessonsPage({
               <p className="mt-2 text-lg">{LIBRARY_VIEW_COPY.collectionNote[lang]}</p>
             </section>
           )}
-          {view === "home" && (
+          {view === "home" && tracks.length > 0 && (
             <section aria-labelledby="pathways-heading" data-testid="lesson-pathways" className="flex flex-col gap-[18px]">
               <h2 id="pathways-heading" className="m-0 text-[26px] font-extrabold">{LIBRARY_COPY.moreTracks[lang]}</h2>
               <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-4 p-0">
-                {LESSON_PATHWAYS.map(p => (
+                {tracks.map(p => (
                   <li key={p.key} className="flex">
                     <Link
                       data-testid={`pathway-${p.key}`}
@@ -277,7 +297,7 @@ export default async function LessonsPage({
                 <h1 className="m-0 text-[clamp(30px,4.5vw,44px)] font-extrabold leading-tight">{pathway.title[lang]}</h1>
                 <p className="text-xl">{pathway.summary[lang]}</p>
                 <p className="text-lg">{PATHWAY_COPY.order[lang]}</p>
-                <TopicProgress lang={lang} lessonKeys={pathway.taskKeys} solid="#1f5fae" size="hero" />
+                <TopicProgress lang={lang} lessonKeys={pathwayLessons.map(l => l.taskKey)} solid="#1f5fae" size="hero" />
               </header>
               <LibraryLessonList lang={lang} rows={pathwayLessons.map(l => row(l, false))} numbered />
             </section>

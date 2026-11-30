@@ -104,6 +104,8 @@ export const LIBRARY_COPY = {
   searchButton: { en: "Search", es: "Buscar" },
   brand: { en: "Real-Life Workplace Simulator", es: "Simulador laboral de la vida real" },
   chooseTopic: { en: "Practice one skill", es: "Practica una habilidad" },
+  startWith: { en: "Start with these lessons", es: "Empieza con estas lecciones" },
+  startWithNote: { en: "Go in this order, or choose any one. You can stop and come back.", es: "Sigue este orden o elige cualquiera. Puedes parar y volver después." },
   moreTracks: { en: "More tracks", es: "Más temas de práctica" },
   signIn: { en: "Sign in", es: "Iniciar sesión" },
   signedInAs: { en: "Signed in: {name}", es: "Sesión de {name}" },
