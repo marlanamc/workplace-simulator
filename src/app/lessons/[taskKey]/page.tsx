@@ -17,7 +17,7 @@ export default async function LessonPage({
   searchParams,
 }: {
   params: Promise<{ taskKey: string }>;
-  searchParams: Promise<{ scenario?: string | string[]; mode?: string | string[]; lang?: string | string[]; smoke?: string | string[]; preview?: string | string[]; returnTo?: string | string[]; transfer?: string | string[] }>;
+  searchParams: Promise<{ case?: string | string[]; scenario?: string | string[]; mode?: string | string[]; lang?: string | string[]; smoke?: string | string[]; preview?: string | string[]; returnTo?: string | string[]; transfer?: string | string[] }>;
 }) {
   const { taskKey } = await params;
   const query = await searchParams;
@@ -28,10 +28,14 @@ export default async function LessonPage({
   if (!lessonByKey(taskKey) && !(draft && draftLessonFor(taskKey))) notFound();
   const scenario = parseScenario(first(query.scenario));
   if (!scenario || (scenario !== "classroom" && !isConfidenceKey(taskKey))) notFound();
+  // ?case=practice: the made-up person's run, only for a lesson that has one.
+  const practiceCase = first(query.case) === "practice";
+  if (practiceCase && !lessonByKey(taskKey)?.practiceCase) notFound();
   return (
     <LessonRunner
-      key={`${taskKey}:${scenario}`}
+      key={`${taskKey}:${scenario}:${practiceCase ? "practice" : "own"}`}
       scenario={scenario}
+      practiceCase={practiceCase}
       taskKey={taskKey as TaskKey}
       returnTo={first(query.returnTo)}
       draft={draft}

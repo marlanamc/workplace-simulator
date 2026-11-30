@@ -44,6 +44,7 @@ export default function LessonRunner({
   taskKey,
   initialMode,
   scenario = "classroom",
+  practiceCase = false,
   initialLang,
   preview = false,
   transfer = false,
@@ -52,6 +53,8 @@ export default function LessonRunner({
 }: {
   taskKey: TaskKey;
   scenario?: LessonScenario;
+  /** The lesson's made-up-person run (`?case=practice`). */
+  practiceCase?: boolean;
   returnTo?: string;
   /** A task with no lesson block yet, opened by the smoke sweep. */
   draft?: boolean;
@@ -62,7 +65,9 @@ export default function LessonRunner({
   transfer?: boolean;
 }) {
   const router = useRouter();
-  const entry = (lessonByKey(taskKey) ?? (draft ? draftLessonFor(taskKey) : undefined))!;
+  const baseEntry = (lessonByKey(taskKey) ?? (draft ? draftLessonFor(taskKey) : undefined))!;
+  // The practice case swaps in its own person, facts, takeaway and check.
+  const entry = practiceCase && baseEntry.practiceCase ? { ...baseEntry, ...baseEntry.practiceCase } : baseEntry;
   const scenarioData = isConfidenceKey(taskKey) && taskKey !== "account-recovery" ? practiceScenario(taskKey, scenario) : taskKey === "account-recovery" && scenario !== "classroom" ? CONFIDENCE_SCENARIOS[taskKey][scenario] : null;
   // Classroom practice uses the lesson's own workplace and people ("Email
   // Maria" needs to say who Maria is); the try and home examples are made-up
@@ -111,6 +116,7 @@ export default function LessonRunner({
       // Scenario practice (try/home) reuses the classroom's check questions;
       // a confidence follow-up round has nothing to check until it finishes.
       check: entry.check,
+      practiceCase: practiceCase && Boolean(baseEntry.practiceCase),
       mode,
       setMode,
       infoOpen,
