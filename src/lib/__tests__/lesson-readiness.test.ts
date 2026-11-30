@@ -14,6 +14,15 @@ describe("lessons students see", () => {
     expect([...STUDENT_READY].sort()).toEqual(["account-recovery", "call-out-sick", "mail-reply", "phishing-check", "w4-form"]);
   });
 
+  it("every ready lesson says the situation it is for, in both languages", () => {
+    // The browse page leads with it; without one a lesson's card has no headline.
+    for (const key of STUDENT_READY) {
+      const situation = LESSONS.find((l) => l.taskKey === key)?.situation;
+      expect(situation?.en.trim(), key).toBeTruthy();
+      expect(situation?.es.trim(), key).toBeTruthy();
+    }
+  });
+
   it("hides the thin practice lessons (D2)", () => {
     for (const key of ["mail-attach", "files", "schedule", "calendar", "spreadsheet", "coursework"]) expect(isStudentReady(key), key).toBe(false);
   });

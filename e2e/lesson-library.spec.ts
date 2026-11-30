@@ -78,28 +78,88 @@ test("no results, language switching, clearing and keyboard search", async ({ pa
   await expect(page.getByText("No lessons match.", { exact: false })).toBeVisible();
   await page.getByRole("link", { name: "Español", exact: true }).click();
   expect(new URL(page.url()).searchParams.get("q")).toBe("zzzz");
-  await page.getByRole("link", { name: "Ver todos los temas", exact: true }).click();
-  await expect(page.getByTestId("skill-filter-forms")).toBeVisible();
+  // Students' home has no topics, so an empty search offers every lesson.
+  await page.getByRole("main").getByRole("link", { name: "Todas las lecciones", exact: true }).click();
+  await expect(page).toHaveURL(/\/lessons\?lang=es&view=browse$/);
+  await expect(page.getByTestId("lessons-browse")).toBeVisible();
+  await page.goto("/lessons?lang=es&q=zzzz");
   await page.getByLabel("Buscar lecciones").fill("CODIGO");
   await page.getByLabel("Buscar lecciones").press("Enter");
   await expect(page.getByTestId("lesson-card-account-recovery")).toBeVisible();
   await expect(page.locator('[data-testid^="lesson-card-"]')).toHaveCount(1);
-  await page.getByRole("link", { name: "Todos los temas" }).click();
+  await page.getByRole("link", { name: "Inicio" }).click();
   await expect(page).toHaveURL(/\/lessons\?lang=es$/);
 });
 
-test("until the new-job track is built, the home leads with the ready lessons in order", async ({ page }) => {
+const READY_ORDER = ["account-recovery", "phishing-check", "mail-reply", "call-out-sick", "w4-form"];
+
+/** A guest who finished `keys` on this computer, with the account lookup mocked out. */
+async function guestWhoFinished(page: Page, keys: string[]) {
+  await page.route("**/api/lessons", (route) => route.fulfill({ json: { signedIn: false } }));
+  await page.addInitScript((done) => {
+    for (const key of done)
+      localStorage.setItem(`lesson-attempt:${key}:guest`, JSON.stringify({ version: 1, mode: "guided", attempts: 1, modes: ["guided"], completedAt: "2026-11-30T10:00:00Z" }));
+  }, keys);
+}
+
+test("until the new-job track is built, a new student's home offers the first ready lesson", async ({ page }) => {
+  await guestWhoFinished(page, []);
   await page.goto("/lessons");
   await expect(page.getByTestId("new-job-track")).toHaveCount(0);
   await expect(page.getByText("Coming soon")).toHaveCount(0);
-  const list = page.getByTestId("start-with");
-  await expect(list.getByRole("heading", { name: "Start with these lessons" })).toBeVisible();
-  const cards = list.locator('[data-testid^="lesson-card-"]');
-  expect(await cards.evaluateAll((nodes) => nodes.map((n) => n.getAttribute("data-testid")))).toEqual([
-    "lesson-card-account-recovery", "lesson-card-phishing-check", "lesson-card-mail-reply", "lesson-card-call-out-sick", "lesson-card-w4-form",
+  // One way in: no search, no topics, one big Start.
+  await expect(page.getByLabel("Search lessons")).toHaveCount(0);
+  await expect(page.locator('[data-testid^="skill-filter-"]')).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1, name: "Here is your first lesson." })).toBeVisible();
+  const next = page.getByTestId("next-lesson");
+  await expect(next).toHaveAttribute("data-lesson", "account-recovery");
+  await expect(next).toContainText("Lesson 1 of 5");
+  await page.getByTestId("next-lesson-start").click();
+  await expect(page).toHaveURL(/\/lessons\/account-recovery\?/);
+});
+
+test("the next lesson is the first one not done, and the others are a tap away", async ({ page }) => {
+  await guestWhoFinished(page, ["account-recovery", "mail-reply"]);
+  await page.goto("/lessons?lang=es");
+  await expect(page.getByRole("heading", { level: 1, name: "Hola de nuevo. Esta es tu próxima lección." })).toBeVisible();
+  await expect(page.getByTestId("next-lesson")).toHaveAttribute("data-lesson", "phishing-check");
+  await expect(page.getByTestId("next-lesson")).toContainText("Lección 2 de 5 · 2 de 5 hechas");
+  // "Something else?" points at lessons not done before ones that are.
+  const situations = page.locator('[data-testid^="situation-"]');
+  expect(await situations.evaluateAll((nodes) => nodes.map((n) => n.getAttribute("data-testid")))).toEqual([
+    "situation-call-out-sick", "situation-w4-form", "situation-account-recovery",
   ]);
-  await list.getByTestId("lesson-card-w4-form").getByRole("link").first().click();
-  await expect(page).toHaveURL(/\/lessons\/w4-form\?/);
+  await page.getByTestId("situation-w4-form").click();
+  await expect(page).toHaveURL(/\/lessons\/w4-form\?lang=es/);
+});
+
+test("browse lists every ready lesson by situation, marks done and up next, and lessons return to it", async ({ page }) => {
+  await guestWhoFinished(page, ["account-recovery"]);
+  await page.goto("/lessons");
+  await page.getByTestId("header-all-lessons").click();
+  await expect(page).toHaveURL(/\/lessons\?view=browse$/);
+  await expect(page.getByRole("heading", { level: 1, name: "What is happening at work?" })).toBeVisible();
+  const cards = page.locator('[data-testid^="lesson-card-"]');
+  expect(await cards.evaluateAll((nodes) => nodes.map((n) => n.getAttribute("data-testid")))).toEqual(READY_ORDER.map((k) => `lesson-card-${k}`));
+  await expect(page.getByTestId("lesson-card-account-recovery")).toContainText("Done");
+  await expect(page.getByTestId("lesson-card-account-recovery")).toContainText("Do again");
+  await expect(page.getByTestId("lesson-card-phishing-check")).toContainText("Up next");
+  await expect(page.getByTestId("lesson-card-call-out-sick")).toContainText("I'm sick and can't go to work.");
+  await page.getByTestId("lesson-card-call-out-sick").getByRole("link").click();
+  await expect(page).toHaveURL(/\/lessons\/call-out-sick\?/);
+  expect(new URL(page.url()).searchParams.get("returnTo")).toBe("/lessons?view=browse");
+  await page.goBack();
+  await page.getByRole("link", { name: "Home", exact: true }).click();
+  await expect(page).toHaveURL(/\/lessons$/);
+});
+
+test("when every lesson is done, the home says so and points to all lessons", async ({ page }) => {
+  await guestWhoFinished(page, READY_ORDER);
+  await page.goto("/lessons");
+  await expect(page.getByRole("heading", { level: 1, name: "You did all 5 lessons." })).toBeVisible();
+  await expect(page.getByTestId("next-lesson")).toHaveCount(0);
+  await page.getByTestId("all-lessons-done").getByRole("link").click();
+  await expect(page).toHaveURL(/\/lessons\?view=browse$/);
 });
 
 test("the old reference address keeps its view", async ({ page }) => {
@@ -109,12 +169,14 @@ test("the old reference address keeps its view", async ({ page }) => {
 });
 
 for (const width of [390, 640, 1366]) {
-  for (const path of ["/lessons?lang=es", "/lessons?lang=es&skill=spreadsheets", "/lessons?lang=es&q=correo"]) {
+  for (const path of ["/lessons?lang=es", "/lessons?lang=es&view=browse", "/lessons?lang=es&skill=spreadsheets", "/lessons?lang=es&q=correo"]) {
     test(`library fits width ${width}: ${path}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 768 });
       await page.goto(path);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-      await expect(page.getByLabel("Buscar lecciones")).toBeVisible();
+      // Students' home and browse have no search; topics and results keep it.
+      if (/skill=|q=/.test(path)) await expect(page.getByLabel("Buscar lecciones")).toBeVisible();
+      else await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     });
   }
 }
@@ -123,7 +185,13 @@ test("search and topic links work without JavaScript", async ({ browser, baseURL
   // A new context does not inherit the config's baseURL (E2E_PORT), so pass it.
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
   const page = await context.newPage();
+  // The students' home and browse are plain links too.
   await page.goto("/lessons?lang=es");
+  await expect(page.getByTestId("next-lesson-start")).toHaveAttribute("href", /\/lessons\/account-recovery\?/);
+  await page.getByTestId("see-all-lessons").click();
+  await expect(page.locator('[data-testid^="lesson-card-"]')).toHaveCount(5);
+  // Topics and search are on the teachers' home.
+  await page.goto("/lessons?lang=es&teacher=1");
   await page.getByTestId("skill-filter-forms").click();
   await page.getByLabel("Buscar lecciones").fill("W-4");
   await page.getByRole("button", { name: "Buscar", exact: true }).click();
@@ -137,7 +205,8 @@ test("the sign-in screen links to lessons in the chosen language", async ({ page
   await page.getByRole("button", { name: "Español", exact: true }).click();
   await page.getByRole("link", { name: "Ir a las lecciones" }).click();
   await expect(page).toHaveURL(/\/lessons\?lang=es$/);
-  await expect(page.getByRole("heading", { name: "Practica una habilidad", exact: true })).toBeVisible();
+  await expect(page.getByTestId("lessons-home")).toBeVisible();
+  await expect(page.getByTestId("next-lesson-start")).toHaveText(/Empezar la lección/);
 });
 
 for (const lang of ["en", "es"]) {
@@ -145,7 +214,7 @@ for (const lang of ["en", "es"]) {
     await page.goto(`/lessons?lang=${lang}`);
     await expect(page.getByTestId("confidence-collection")).toHaveCount(0);
     await expect(page.getByTestId("teacher-view-bar")).toHaveCount(0);
-    await page.getByTestId("skill-filter-email").click();
+    await page.goto(`/lessons?lang=${lang}&skill=email`);
     const studentRow = page.getByTestId("lesson-card-mail-reply");
     await expect(studentRow.getByRole("link")).toHaveCount(1);
     await page.getByRole("link", { name: lang === "es" ? "Para docentes" : "For teachers", exact: true }).click();

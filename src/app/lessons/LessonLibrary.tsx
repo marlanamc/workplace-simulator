@@ -6,17 +6,18 @@ import { CONFIDENCE_TITLE } from "@/lib/lessons/confidence";
 import { materialsHref } from "@/lib/lessons/materials-links";
 import Link from "next/link";
 import { Atkinson_Hyperlegible_Next } from "next/font/google";
-import { Anchor, Search, Volume2 } from "lucide-react";
+import { Search, Volume2 } from "lucide-react";
 import { LESSONS, type LessonEntry } from "@/lib/lessons/catalog";
 import { IN_PROGRESS, STUDENT_READY, isStudentReady, trackIsReady } from "@/lib/lessons/readiness";
 import { TASK_ICONS } from "@/lib/icons";
 import { searchLessons, libraryHref, cleanSearch } from "@/lib/lessons/library";
-import { fill, LESSON_COPY, LIBRARY_COPY, LIBRARY_VIEW_COPY } from "@/lib/lessons/copy";
+import { fill, HOME_COPY, LESSON_COPY, LIBRARY_COPY, LIBRARY_VIEW_COPY } from "@/lib/lessons/copy";
 import { SKILL_LABELS, SKILL_LOOK, SKILL_TAGS, isSkillTag, type SkillTag } from "@/lib/lessons/skills";
 import { LibraryDoneProvider, ListenButton, TopicProgress } from "./LibraryDone";
 import { LibraryLessonList, type LibraryRow } from "./LibraryLessonList";
 import { TopicScreen } from "./TopicScreen";
 import { NewJobTrackCard } from "./NewJobTrackCard";
+import { LessonsBrowse, LessonsHome, type HomeLesson } from "./LessonsHome";
 import { signOutOfLessons } from "./actions";
 
 export const metadata = {
@@ -40,15 +41,17 @@ async function signedInLearner() {
 
 
 /**
- * The lesson library. Four views from the URL, so it works without
- * JavaScript: home (`/lessons`: the featured track, more tracks, then topics),
- * one track (`?pathway=`), one topic (`?skill=`), and search (`?q=`,
- * optionally inside a topic). Done badges are added on the client.
+ * The lesson library. Views from the URL, so it works without JavaScript.
+ * Students: home (`/lessons`: the one lesson to do next) and browse
+ * (`?view=browse`: every lesson by the situation it is for). Teachers' home
+ * (`?teacher=1`) plans from tracks and topics. Both reach one track
+ * (`?pathway=`), one topic (`?skill=`), and search (`?q=`, optionally inside
+ * a topic). Done badges and "next" are added on the client.
  */
 export default async function LessonsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ lang?: string | string[]; skill?: string | string[]; q?: string | string[]; teacher?: string | string[]; pathway?: string | string[] }>;
+  searchParams: Promise<{ lang?: string | string[]; skill?: string | string[]; q?: string | string[]; teacher?: string | string[]; pathway?: string | string[]; view?: string | string[] }>;
 }) {
   const query = await searchParams;
   const lang = first(query.lang) === "es" ? "es" : "en";
@@ -67,11 +70,15 @@ export default async function LessonsPage({
   // lessons, in the suggested order, instead of a card of "Coming soon".
   const showTrack = newJobTrackReady();
   const startWith = STUDENT_READY.map((key) => LESSONS.find((l) => l.taskKey === key)!);
-  const view = queryText ? "search" : skill ? "topic" : pathway ? "pathway" : "home";
+  const view = queryText ? "search" : skill ? "topic" : pathway ? "pathway" : !teacher && first(query.view) === "browse" ? "browse" : "home";
+  // Students get the simple pages: one next lesson, or every lesson by situation.
+  const simple = !teacher && (view === "home" || view === "browse");
   // Only offer topics that have a lesson behind them.
   const tags = SKILL_TAGS.filter((t) => inSkill(t).length > 0);
 
-  const here = libraryHref(lang, skill, queryText, teacher, pathway?.key);
+  const here = libraryHref(lang, skill, queryText, teacher, pathway?.key, view === "browse");
+  const homeHref = libraryHref(lang, null, "", teacher);
+  const browseHref = libraryHref(lang, null, "", false, undefined, true);
   const lessonHref = (key: string, preview = false) => {
     const params = new URLSearchParams();
     if (lang === "es") params.set("lang", lang);
@@ -103,6 +110,15 @@ export default async function LessonsPage({
     };
   };
 
+  const homeLessons: HomeLesson[] = startWith.map((l) => ({
+    lessonKey: l.taskKey,
+    title: l.title[lang],
+    summary: l.summary[lang],
+    situation: l.situation?.[lang] ?? l.title[lang],
+    minutes: l.minutes,
+    href: lessonHref(l.taskKey),
+    skill: l.skills[0],
+  }));
   const results = view === "search" ? searchLessons(skill, queryText, shown) : [];
   const topicLessons = skill ? inSkill(skill) : [];
   const pathwayLessons = pathway ? readyIn(pathway.taskKeys).map(key => shown.find(l => l.taskKey === key)!) : [];
@@ -111,7 +127,11 @@ export default async function LessonsPage({
     { n: results.length, q: queryText, topic: skill ? SKILL_LABELS[skill][lang] : "" },
   );
   const spoken =
-    pathway
+    simple
+      ? view === "browse"
+        ? [HOME_COPY.browseTitle[lang], ...homeLessons.map((l) => `${l.situation} ${l.title}`)].join(". ")
+        : [HOME_COPY.yourLessons[lang], ...homeLessons.map((l) => l.title)].join(". ")
+      : pathway
       ? [pathway.title[lang], pathway.summary[lang], PATHWAY_COPY.order[lang], ...pathwayLessons.map(l => l.title[lang])].join(". ")
       : view === "search"
       ? [resultsLine, ...results.map((l) => l.title[lang])].join(". ")
@@ -120,13 +140,30 @@ export default async function LessonsPage({
         : `${LIBRARY_COPY.ask[lang]} ${showTrack ? `${NEW_JOB_TRACK.title[lang]}. ${NEW_JOB_TRACK.summary[lang]}` : `${LIBRARY_COPY.startWith[lang]}: ${startWith.map((l) => l.title[lang]).join(", ")}.`} ${tracks.length ? `${LIBRARY_COPY.moreTracks[lang]}: ${tracks.map(p => p.title[lang]).join(", ")}. ` : ""}${LIBRARY_COPY.chooseTopic[lang]}: ${tags.map((t) => SKILL_LABELS[t][lang]).join(", ")}`;
 
   const Ask = view === "home" ? "h1" : "p";
+  const trackCard = showTrack ? (
+    <NewJobTrackCard
+      eyebrow={NEW_JOB_TRACK.eyebrow[lang]}
+      title={NEW_JOB_TRACK.title[lang]}
+      summary={NEW_JOB_TRACK.summary[lang]}
+      soon={NEW_JOB_TRACK.soon[lang]}
+      doneLabel={NEW_JOB_TRACK.done[lang]}
+      start={NEW_JOB_TRACK.start[lang]}
+      continueLabel={NEW_JOB_TRACK.continue[lang]}
+      again={NEW_JOB_TRACK.again[lang]}
+      steps={NEW_JOB_TRACK.steps.map((step) => ({
+        label: step.label[lang],
+        lessonKey: step.taskKey,
+        href: step.taskKey ? lessonHref(step.taskKey) : undefined,
+      }))}
+    />
+  ) : null;
   const learner = await signedInLearner();
   const signInHref = `/login?next=${encodeURIComponent(here)}`;
 
   return (
     <LibraryDoneProvider lessonKeys={shown.map((l) => l.taskKey)}>
       <div lang={lang} className={`harbor ${atkinson.className} flex min-h-screen flex-1 flex-col bg-harbor-sail text-harbor-ink antialiased`}>
-        <header className={`bg-harbor-navy px-5 pt-5 text-white ${view === "home" ? "pb-32" : "pb-14"}`}>
+        <header className={`bg-harbor-navy px-5 pt-5 text-white ${simple ? "pb-5" : view === "home" ? "pb-32" : "pb-14"}`}>
           <div className="mx-auto flex max-w-[1080px] flex-col gap-7">
             {teacher && (
               <section data-testid="teacher-view-bar" aria-label={LIBRARY_VIEW_COPY.teacher[lang]} className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/30 bg-white/10 px-5 py-4">
@@ -142,9 +179,6 @@ export default async function LessonsPage({
             <div className="flex flex-wrap items-center justify-between gap-3">
               {view === "home" ? (
                 <div className="flex items-center gap-3">
-                  <span className="flex size-11 items-center justify-center rounded-full bg-harbor-signal text-harbor-navy">
-                    <Anchor size={24} aria-hidden />
-                  </span>
                   <span className="flex flex-col leading-tight">
                     <span className="text-[21px] font-extrabold">{LESSON_COPY.library[lang]}</span>
                     <span className="text-sm tracking-[0.03em] text-harbor-header-muted">{LIBRARY_COPY.brand[lang]}</span>
@@ -152,16 +186,26 @@ export default async function LessonsPage({
                 </div>
               ) : (
                 <Link
-                  href={libraryHref(lang, null, "", teacher)}
+                  href={homeHref}
                   className="flex min-h-12 items-center gap-2.5 rounded-full bg-white pr-6 pl-[18px] text-[18px] font-extrabold text-harbor-navy hover:bg-[#e4ecf7]"
                 >
                   <span className="text-[24px] leading-none" aria-hidden>
                     ←
                   </span>
-                  {LIBRARY_COPY.back[lang]}
+                  {/* Students' home has no topics, so their way back is just Home. */}
+                  {teacher ? LIBRARY_COPY.back[lang] : HOME_COPY.home[lang]}
                 </Link>
               )}
               <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2.5">
+                {simple && view === "home" && (
+                  <Link
+                    data-testid="header-all-lessons"
+                    href={browseHref}
+                    className="flex min-h-12 items-center rounded-full border border-white/40 px-5 text-[16px] font-bold text-white hover:bg-white/12"
+                  >
+                    {HOME_COPY.allLessons[lang]}
+                  </Link>
+                )}
                 {learner ? (
                   <form action={signOutOfLessons.bind(null, lang)} className="flex min-w-0 flex-wrap items-center gap-3" data-testid="lessons-account">
                     <span className="text-[16px] text-harbor-header-muted">{fill(LIBRARY_COPY.signedInAs[lang], { name: learner.displayName })}</span>
@@ -186,7 +230,7 @@ export default async function LessonsPage({
                   {LIBRARY_COPY.listen[lang]}
                 </ListenButton>
                 <Link
-                  href={libraryHref(lang === "es" ? "en" : "es", skill, queryText, teacher, pathway?.key)}
+                  href={libraryHref(lang === "es" ? "en" : "es", skill, queryText, teacher, pathway?.key, view === "browse")}
                   lang={lang === "es" ? "en" : "es"}
                   className="flex min-h-12 items-center rounded-full border border-white/40 px-5 text-[16px] font-bold text-white hover:bg-white/12"
                 >
@@ -194,7 +238,7 @@ export default async function LessonsPage({
                 </Link>
               </div>
             </div>
-            <div className="flex max-w-[780px] flex-col gap-[18px]">
+            {!simple && <div className="flex max-w-[780px] flex-col gap-[18px]">
               <Ask className="m-0 text-[clamp(30px,4.4vw,46px)] leading-[1.1] font-extrabold tracking-[-0.01em] text-balance">
                 {LIBRARY_COPY.ask[lang]}
               </Ask>
@@ -228,12 +272,15 @@ export default async function LessonsPage({
                   {LIBRARY_COPY.searchButton[lang]}
                 </button>
               </form>
-            </div>
+            </div>}
           </div>
         </header>
 
-        <main className={`mx-auto flex w-full max-w-[1120px] flex-1 flex-col gap-12 px-5 pb-14 ${view === "home" ? "-mt-24" : "pt-6"}`}>
-          {view === "home" && !showTrack && (
+        <main className={`mx-auto flex w-full max-w-[1120px] flex-1 flex-col gap-12 px-5 pb-14 ${simple ? "pt-12" : view === "home" ? "-mt-24" : "pt-6"}`}>
+          {simple && view === "home" && <LessonsHome lang={lang} lessons={homeLessons} browseHref={browseHref} lead={trackCard ?? undefined} />}
+          {simple && view === "browse" && <LessonsBrowse lang={lang} lessons={homeLessons} />}
+
+          {teacher && view === "home" && !showTrack && (
             <section aria-labelledby="start-with-heading" data-testid="start-with" className="flex flex-col gap-4 rounded-2xl bg-white p-7 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.4)] sm:p-9">
               <div>
                 <h2 id="start-with-heading" className="m-0 text-[clamp(27px,3.4vw,34px)] leading-tight font-extrabold">{LIBRARY_COPY.startWith[lang]}</h2>
@@ -242,23 +289,7 @@ export default async function LessonsPage({
               <LibraryLessonList lang={lang} rows={startWith.map((l) => row(l, false))} numbered />
             </section>
           )}
-          {view === "home" && showTrack && (
-            <NewJobTrackCard
-              eyebrow={NEW_JOB_TRACK.eyebrow[lang]}
-              title={NEW_JOB_TRACK.title[lang]}
-              summary={NEW_JOB_TRACK.summary[lang]}
-              soon={NEW_JOB_TRACK.soon[lang]}
-              doneLabel={NEW_JOB_TRACK.done[lang]}
-              start={NEW_JOB_TRACK.start[lang]}
-              continueLabel={NEW_JOB_TRACK.continue[lang]}
-              again={NEW_JOB_TRACK.again[lang]}
-              steps={NEW_JOB_TRACK.steps.map((step) => ({
-                label: step.label[lang],
-                lessonKey: step.taskKey,
-                href: step.taskKey ? lessonHref(step.taskKey) : undefined,
-              }))}
-            />
-          )}
+          {teacher && view === "home" && trackCard}
 
           {teacher && view === "home" && (
             <section className="border-b border-harbor-muted-3/25 pb-5">
@@ -268,7 +299,7 @@ export default async function LessonsPage({
               <p className="mt-2 text-lg">{LIBRARY_VIEW_COPY.collectionNote[lang]}</p>
             </section>
           )}
-          {view === "home" && tracks.length > 0 && (
+          {teacher && view === "home" && tracks.length > 0 && (
             <section aria-labelledby="pathways-heading" data-testid="lesson-pathways" className="flex flex-col gap-[18px]">
               <h2 id="pathways-heading" className="m-0 text-[26px] font-extrabold">{LIBRARY_COPY.moreTracks[lang]}</h2>
               <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-4 p-0">
@@ -303,7 +334,7 @@ export default async function LessonsPage({
             </section>
           )}
 
-          {view === "home" && (
+          {teacher && view === "home" && (
             <section aria-labelledby="topics-heading" className="flex flex-col gap-[18px]">
               <h2 id="topics-heading" className="m-0 text-[26px] font-extrabold">
                 {LIBRARY_COPY.chooseTopic[lang]}
@@ -374,10 +405,10 @@ export default async function LessonsPage({
                 <div className="flex flex-col items-start gap-[18px] rounded-3xl bg-harbor-sand-panel p-7">
                   <p className="m-0 text-[21px] leading-normal">{LIBRARY_COPY.empty[lang]}</p>
                   <Link
-                    href={libraryHref(lang, null, "", teacher)}
+                    href={teacher ? homeHref : browseHref}
                     className="flex min-h-15 items-center rounded-full bg-harbor-navy px-[30px] text-[19px] font-extrabold text-white"
                   >
-                    {LIBRARY_COPY.seeTopics[lang]}
+                    {teacher ? LIBRARY_COPY.seeTopics[lang] : HOME_COPY.allLessons[lang]}
                   </Link>
                 </div>
               )}
@@ -385,7 +416,6 @@ export default async function LessonsPage({
           )}
 
           <footer className="flex flex-wrap items-center gap-3.5 border-t border-harbor-sand pt-5 text-[16px] leading-normal text-harbor-muted-2">
-            <Anchor size={22} className="shrink-0 text-[#8a7b5c]" aria-hidden />
             <span className="flex-[1_1_260px]">{LIBRARY_COPY.footer[lang]}</span>
             {learner && learner.role !== "teacher" && (
               <form action="/start/choose" method="post">

@@ -33,15 +33,18 @@ for (const lang of ["en", "es"]) {
   test(`${lang}: students see only ready lessons and no unfinished tracks`, async ({ page }) => {
     await page.goto(`/lessons?lang=${lang}`);
     await expect(page.getByTestId("lesson-pathways")).toHaveCount(0);
-    await expect(page.getByTestId("start-with").locator('[data-testid^="lesson-card-"]')).toHaveCount(5);
-    await page.getByTestId("skill-filter-email").click();
+    await expect(page.getByTestId("lessons-home")).toBeVisible();
+    await page.goto(`/lessons?lang=${lang}&view=browse`);
+    await expect(page.locator('[data-testid^="lesson-card-"]')).toHaveCount(5);
+    await expect(page.getByTestId("lesson-card-mail-attach")).toHaveCount(0);
+    await page.goto(`/lessons?lang=${lang}&skill=email`);
     await expect(page.getByTestId("lesson-card-mail-reply")).toBeVisible();
     await expect(page.getByTestId("lesson-card-mail-attach")).toHaveCount(0);
     await expect(page.getByTestId("lesson-in-progress")).toHaveCount(0);
     // A track link a teacher shared falls back to the library home.
     await page.goto(`/lessons?lang=${lang}&pathway=classwork`);
     await expect(page.getByTestId("pathway-lessons")).toHaveCount(0);
-    await expect(page.getByTestId("start-with")).toBeVisible();
+    await expect(page.getByTestId("lessons-home")).toBeVisible();
   });
 }
 
