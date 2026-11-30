@@ -347,7 +347,10 @@ export function isDayFirstToday(typed: string, now: number): boolean {
 /** Step 3 is a dollar amount on the 2026 W-4, not a dependent count.
  * Keep the legacy field key for saved practice data. */
 export function readW4CreditAmount(value: string): number | null {
-  const text = value.trim().replace(/^\$\s*/, '');
+  let text = value.trim().replace(/^\$\s*/, '');
+  // Thousands separators ("2,200", "$4,400.00"), which a learner's own Step 3
+  // amount can have. A comma with one or two digits after it is a decimal ("0,00").
+  if (/^\d{1,3}(,\d{3})+(\.\d{1,2})?$/.test(text)) text = text.replace(/,/g, '');
   if (/^\d+(?:[.,]\d{1,2})?$/.test(text)) return Number(text.replace(',', '.'));
   return readCount(text) === 0 ? 0 : null;
 }
@@ -490,3 +493,110 @@ export const W4_STEPS: Localized[] = [
     es: "Firma con el nombre completo de Robin. Escribe la fecha de hoy. Después haz clic en Enviar W-4.",
   },
 ];
+
+/* ---------------- W-4 lesson: your own form ---------------- */
+/*
+ * In a lesson the W-4 is the learner's own (readiness plan D3): their name,
+ * their address or the sample one, and always the sample Social Security
+ * number. Filing status is explained, never graded: only the learner knows
+ * what is true for them. Robin's form stays as the optional practice case.
+ */
+
+/** Sample details a lesson always offers. Never a real person's. */
+export const SAMPLE_INFO = {
+  ssn: "000-00-0000",
+  address: "123 Practice Lane, Boston, MA 02118",
+} as const;
+
+export const YOUR_W4_COPY: Record<Lang, {
+  ssnLabel: string; ssnNote: string; useSample: string; statusNote: string;
+  statusHelp: Record<string, string>; dependentsHint: string;
+  doneBody: string; print: string; practiceCase: string; printStamp: string;
+}> = {
+  en: {
+    ssnLabel: "Social Security number",
+    ssnNote: "Practice number. Never type your real Social Security number in a practice lesson.",
+    useSample: "Use the sample address",
+    statusNote: "Not sure? Ask HR or a free tax help site (VITA) before you sign. You can change your W-4 later.",
+    statusHelp: {
+      single: "For people who are not married, or who are married but file taxes apart from their spouse.",
+      joint: "For married couples who file one tax return together.",
+      hoh: "For people who are not married and pay more than half the cost of a home for a child or another relative who lives with them.",
+    },
+    dependentsHint: "If no children or other people depend on you, write 0. If someone does, HR or a tax helper can help you work out this amount.",
+    doneBody: "Your practice W-4 is done. Print it to keep, or to show your teacher.",
+    print: "Print my W-4",
+    practiceCase: "Try a practice case: Robin's W-4",
+    printStamp: "PRACTICE · NOT FOR FILING",
+  },
+  es: {
+    ssnLabel: "Número de Seguro Social",
+    ssnNote: "Número de práctica. Nunca escribas tu número de Seguro Social real en una lección de práctica.",
+    useSample: "Usar la dirección de ejemplo",
+    statusNote: "¿Tienes dudas? Pregunta en Recursos Humanos o en un sitio gratuito de ayuda con impuestos (VITA) antes de firmar. Puedes cambiar tu W-4 después.",
+    statusHelp: {
+      single: "Para personas que no están casadas, o que están casadas pero declaran impuestos aparte de su pareja.",
+      joint: "Para parejas casadas que declaran juntas en una sola declaración.",
+      hoh: "Para personas no casadas que pagan más de la mitad de los gastos de una casa para un hijo u otro familiar que vive con ellas.",
+    },
+    dependentsHint: "Si ningún hijo ni otra persona depende de ti, escribe 0. Si alguien depende de ti, Recursos Humanos o alguien que ayude con impuestos te puede ayudar a calcular este monto.",
+    doneBody: "Tu W-4 de práctica está listo. Imprímelo para guardarlo o para mostrárselo a tu maestro o maestra.",
+    print: "Imprimir mi W-4",
+    practiceCase: "Probar un caso de práctica: el W-4 de Robin",
+    printStamp: "PRÁCTICA · NO VÁLIDO PARA TRÁMITES",
+  },
+};
+
+/** The Job Card's steps for your own form. */
+export const YOUR_W4_STEPS: Localized[] = [
+  { en: "Type your name. Then type your address, or click Use the sample address.", es: "Escribe tu nombre. Después escribe tu dirección, o haz clic en Usar la dirección de ejemplo." },
+  { en: "Read the filing status choices. Choose the one that is true for you.", es: "Lee las opciones de estado civil. Elige la que es verdad para ti." },
+  { en: "Write your Step 3 amount in dollars. If no one depends on you, write 0.", es: "Escribe tu monto del Paso 3 en dólares. Si nadie depende de ti, escribe 0." },
+  { en: "Sign with the same name you typed at the top. Write today's date. Then click Submit W-4.", es: "Firma con el mismo nombre que escribiste arriba. Escribe la fecha de hoy. Después haz clic en Enviar W-4." },
+];
+
+export type YourW4Field = "name" | "address" | "status" | "dependents" | "signature" | "date";
+
+const YOUR_W4_HINT: Record<"name" | "address" | "status" | "dependents" | "signature" | "signatureMismatch", Localized> = {
+  name: { en: "Step 1: type your name in the Employee name box.", es: "Paso 1: escribe tu nombre en la casilla Nombre del empleado." },
+  address: { en: "Step 1: type your address, or click Use the sample address.", es: "Paso 1: escribe tu dirección, o haz clic en Usar la dirección de ejemplo." },
+  status: { en: "Step 1: choose a filing status. Read the choices and pick the one that is true for you.", es: "Paso 1: elige un estado civil. Lee las opciones y elige la que es verdad para ti." },
+  dependents: { en: "Step 3: write a dollar amount. If no one depends on you, write 0.", es: "Paso 3: escribe un monto en dólares. Si nadie depende de ti, escribe 0." },
+  signature: { en: "Step 5: the Signature box is empty. Type your full name, the same as at the top.", es: "Paso 5: la casilla Firma está vacía. Escribe tu nombre completo, igual que arriba." },
+  signatureMismatch: { en: "Check the Signature box. Sign with the same name you typed at the top of the form.", es: "Revisa la casilla Firma. Firma con el mismo nombre que escribiste arriba en el formulario." },
+};
+
+/** Today, a day either way. Your own form is signed today, not on a practice date. */
+export function isToday(typed: string, now: number): boolean {
+  return [now - DAY_MS, now, now + DAY_MS].some((ms) => sameDate(typed, usDate(ms)));
+}
+
+export interface YourW4Values {
+  name: string;
+  address: string;
+  status: string | null;
+  dependents: string;
+  signature: string;
+  date: string;
+}
+
+/** The first problem on your own W-4, top to bottom. Filing status only has to be chosen. */
+export function yourW4Problem(v: YourW4Values, now: number): { field: YourW4Field; hint: Localized } | null {
+  if (!v.name.trim()) return { field: "name", hint: YOUR_W4_HINT.name };
+  if (!v.address.trim()) return { field: "address", hint: YOUR_W4_HINT.address };
+  if (!v.status) return { field: "status", hint: YOUR_W4_HINT.status };
+  if (!v.dependents.trim()) return { field: "dependents", hint: YOUR_W4_HINT.dependents };
+  if (readW4CreditAmount(v.dependents) === null) return { field: "dependents", hint: W4_NOT_A_COUNT };
+  if (!v.signature.trim()) return { field: "signature", hint: YOUR_W4_HINT.signature };
+  if (!signatureMatches(v.signature, v.name)) return { field: "signature", hint: YOUR_W4_HINT.signatureMismatch };
+  if (!v.date.trim()) return { field: "date", hint: W4_EMPTY_HINT.date };
+  if (!isToday(v.date, now)) return { field: "date", hint: isDayFirstToday(v.date, now) ? W4_DATE_DAY_FIRST : W4_FIELD_HINT.date! };
+  return null;
+}
+
+/** Which of YOUR_W4_STEPS the card is on. */
+export function yourW4StepIndex(v: YourW4Values, now: number): number {
+  const problem = yourW4Problem(v, now);
+  if (!problem) return 3;
+  return problem.field === "name" || problem.field === "address" ? 0 : problem.field === "status" ? 1 : problem.field === "dependents" ? 2 : 3;
+}

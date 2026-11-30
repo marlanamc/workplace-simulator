@@ -492,3 +492,10 @@ textarea:focus-visible,
     scrollbar-color: #5f6368 #dadce0;
   }
 }
+
+/* The W-4 lesson's printout (W4Printout.tsx): while it is on the page, print
+   it alone. Scoped with :has, so every other page prints as it did. */
+@media print {
+  body:has(> #w4-printout) > *:not(#w4-printout) { display: none !important; }
+  body > #w4-printout { display: block !important; }
+}

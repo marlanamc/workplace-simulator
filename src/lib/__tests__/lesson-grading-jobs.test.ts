@@ -18,7 +18,7 @@ import {
   LESSON_SUMMARY_STARTERS,
   summaryProblem,
 } from "@/lib/tasks/resume-build/content";
-import { PAPERWORK_SHELL, w4Problem, w4StepIndex } from "@/lib/tasks/onboarding-paperwork/content";
+import { PAPERWORK_SHELL, SAMPLE_INFO, w4Problem, w4StepIndex, yourW4Problem, yourW4StepIndex } from "@/lib/tasks/onboarding-paperwork/content";
 import { TASKS } from "@/lib/tasks/registry";
 
 /**
@@ -280,13 +280,13 @@ describe("w4-form", () => {
     for (const lang of ["en", "es"] as const) expect(PAPERWORK_SHELL[lang].signPlaceholder).not.toMatch(/Robin/);
   });
 
-  it("the info card describes Robin instead of giving the answers, and leaves the date to the learner", () => {
-    const lesson = TASKS["w4-form"].lesson!;
+  it("the practice case's info card describes Robin instead of giving the answers, and leaves the date to the learner", () => {
+    const lesson = TASKS["w4-form"].lesson!.practiceCase!;
     const values = lesson.reference!.map((f) => (typeof f.value === "string" ? f.value : `${f.value.en} ${f.value.es}`)).join(" ");
     expect(values).not.toMatch(/Single|Soltero/);
     expect(lesson.reference!.map((f) => f.label.en).join(" ")).not.toMatch(/Form date/);
     expect(lesson.takeaway?.en).toMatch(/On your own W-4/);
-    expect(lesson.guide.stickingPoints.map((p) => p.en).join(" ")).not.toMatch(/copy it exactly/i);
+    expect(TASKS["w4-form"].lesson!.guide.stickingPoints.map((p) => p.en).join(" ")).not.toMatch(/copy it exactly/i);
   });
 
   it("readCount reads words and digits", () => {
@@ -296,3 +296,53 @@ describe("w4-form", () => {
     expect(readCount("kids")).toBeNull();
   });
 });
+
+/** The lesson's main run: the learner's own W-4 (readiness plan D3). */
+describe("w4-form: your own form", () => {
+  const NOW = new Date(2026, 10, 29, 12).getTime();
+  const done = { name: "Ana Pérez", address: SAMPLE_INFO.address, status: "single", dependents: "0", signature: "Ana Pérez", date: "11/29/2026" };
+
+  it.each(["single", "joint", "hoh"])("accepts any filing status (%s): only the learner knows what is true", (status) => {
+    expect(yourW4Problem({ ...done, status }, NOW)).toBeNull();
+  });
+
+  it.each([{ dependents: "2000" }, { dependents: "$2,200" }, { dependents: "$4,400.00" }, { dependents: "0,00" }, { signature: "ana pérez." }, { date: "11-29-26" }])(
+    "accepts %j", (patch) => expect(yourW4Problem({ ...done, ...patch }, NOW)).toBeNull());
+
+  it("names each empty box, top to bottom", () => {
+    expect(yourW4Problem({ ...done, name: "" }, NOW)?.field).toBe("name");
+    expect(yourW4Problem({ ...done, address: "" }, NOW)?.hint.en).toMatch(/Use the sample address/);
+    expect(yourW4Problem({ ...done, status: null }, NOW)?.field).toBe("status");
+    expect(yourW4Problem({ ...done, dependents: "" }, NOW)?.hint.en).toMatch(/If no one depends on you, write 0/);
+    expect(yourW4Problem({ ...done, signature: "" }, NOW)?.field).toBe("signature");
+    expect(yourW4Problem({ ...done, date: "" }, NOW)?.field).toBe("date");
+  });
+
+  it("checks the signature against the name the learner typed, not Robin's", () => {
+    expect(yourW4Problem({ ...done, signature: "Robin Avery" }, NOW)?.hint.en).toMatch(/same name you typed/);
+  });
+
+  it("wants today's date: not Robin's practice date, and month first", () => {
+    expect(yourW4Problem({ ...done, date: "10/01/2026" }, NOW)?.field).toBe("date");
+    expect(yourW4Problem({ ...done, date: "29/11/2026" }, NOW)?.hint.en).toMatch(/month comes first/);
+  });
+
+  it("still needs a dollar amount in Step 3", () => {
+    expect(yourW4Problem({ ...done, dependents: "two kids" }, NOW)?.hint.en).toMatch(/needs a dollar amount/);
+  });
+
+  it("moves the card through four steps", () => {
+    expect(yourW4StepIndex({ ...done, address: "" }, NOW)).toBe(0);
+    expect(yourW4StepIndex({ ...done, status: null }, NOW)).toBe(1);
+    expect(yourW4StepIndex({ ...done, dependents: "" }, NOW)).toBe(2);
+    expect(yourW4StepIndex(done, NOW)).toBe(3);
+  });
+
+  it("the lesson never asks for a real Social Security number", () => {
+    const lesson = TASKS["w4-form"].lesson!;
+    expect(lesson.reference!.some((f) => f.value === "000-00-0000")).toBe(true);
+    expect(lesson.scene.you.en).not.toMatch(/pretend person/);
+    expect(lesson.practiceCase?.persona).toBe("Robin Avery");
+  });
+});
+
