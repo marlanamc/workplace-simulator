@@ -65,7 +65,7 @@ for (const lang of ["en", "es"] as const) {
       const b = (await card.boundingBox())!;
       expect(a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height).toBe(false);
       if (viewport.width >= 800) expect(b.width).toBeLessThanOrEqual(320);
-      await reference.getByText("10/01/2026", { exact: lang === "en" }).scrollIntoViewIfNeeded();
+      await reference.getByText(lang === "en" ? "Other credits" : "Otros créditos").scrollIntoViewIfNeeded();
       await page.screenshot({ path: test.info().outputPath(`w4-${lang}-${viewport.width}.png`) });
     });
   }

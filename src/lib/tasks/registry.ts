@@ -2540,7 +2540,6 @@ export const TASKS: Record<TaskKey, TaskDescriptor> = {
         { label: { en: "Married", es: "Casado/a" }, value: { en: "No", es: "No" } },
         { label: { en: "Children", es: "Hijos" }, value: { en: "None. Supports no one else.", es: "No tiene. No mantiene a nadie." } },
         { label: { en: "Other credits", es: "Otros créditos" }, value: { en: "None", es: "Ninguno" } },
-        { label: { en: "Form date", es: "Fecha del formulario" }, value: { en: "10/01/2026", es: "10/01/2026 (1 de octubre)" } },
       ],
       takeaway: {
         en: "On your own W-4 at a real job, you choose what is true for you. You can change it later.",
@@ -2582,8 +2581,8 @@ export const TASKS: Record<TaskKey, TaskDescriptor> = {
         },
         {
           question: {
-            en: "Robin's form date is October 1, 2026. How is that written in the Date box?",
-            es: "La fecha del formulario de Robin es el 1 de octubre de 2026. ¿Cómo se escribe en la casilla Fecha?",
+            en: "You sign a W-4 on October 1, 2026. How do you write that in the Date box?",
+            es: "Firmas un W-4 el 1 de octubre de 2026. ¿Cómo lo escribes en la casilla Fecha?",
           },
           choices: [
             { text: { en: "10/01/2026 (month first)", es: "10/01/2026 (mes primero)" }, correct: true },
@@ -2607,7 +2606,7 @@ export const TASKS: Record<TaskKey, TaskDescriptor> = {
         stickingPoints: [
           { en: "Some learners choose Head of household or Married. The card explains right away why that does not fit Robin. Ask: is Robin married? Does Robin pay for a home for a child?", es: "Algunos eligen Cabeza de familia o Casado/a. La tarjeta explica enseguida por qué no le corresponde a Robin. Pregunta: ¿Robin está casado/a? ¿Paga una casa para un hijo?" },
           { en: "Some learners type their own name as the signature. It must match the name on the form, Robin Avery. The empty box says Type the full name. Ask: whose form is this?", es: "Algunos escriben su propio nombre como firma. Debe ser igual al nombre del formulario, Robin Avery. La casilla vacía dice Escribe el nombre completo. Pregunta: ¿de quién es este formulario?" },
-          { en: "The date is October 1, 2026, month first. 10/01/2026, 10/1/2026 and 10-01-2026 all pass. 01/10/2026 (day first) does not. Ask: which number is the month?", es: "La fecha es el 1 de octubre de 2026, con el mes primero. 10/01/2026, 10/1/2026 y 10-01-2026 son correctas. 01/10/2026 (el día primero) no. Pregunta: ¿cuál número es el mes?" },
+          { en: "The date by the signature is the day you sign: today, month first. 11/29/2026, 11-29-2026 and 11/29/26 all pass. Today written day first (29/11/2026) gets a hint to put the month first. Ask: which number is the month?", es: "La fecha junto a la firma es el día en que firmas: hoy, con el mes primero. 11/29/2026, 11-29-2026 y 11/29/26 son correctas. Si escriben la fecha de hoy con el día primero (29/11/2026), reciben una pista para poner el mes primero. Pregunta: ¿cuál número es el mes?" },
           { en: "Step 3 is a dollar amount, not a head count. Robin has no dependent or other credits, so the total is $0; 0, $0.00 and zero are accepted.", es: "El Paso 3 es un monto en dólares, no un número de personas. Robin no tiene créditos por dependientes ni otros créditos, así que el total es $0; se aceptan 0, $0.00 y cero." },
         ],
         followUp: [

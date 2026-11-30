@@ -2,6 +2,8 @@
 
 Status: **not yet observed with learners**. Software verification is not a substitute for these sessions. Reserve the final week for observation and fixes; freeze new features at its start. No new levels before launch.
 
+This page covers Story mode. Lessons (`/lessons`) have their own [Lessons pilot protocol](lessons-pilot.md) and [readiness plan](lessons-readiness-plan.md).
+
 Start with the [round 1 facilitator guide](pilot-round-1.md): four initial participant slots, a bilingual opening script, observation labels, and fresh examples. All observation boxes below remain pending until sessions happen.
 
 ## Week 1: opening experience
